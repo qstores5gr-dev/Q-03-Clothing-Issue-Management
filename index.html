@@ -20,12 +20,59 @@ main{padding:28px 34px 42px;min-width:0}.topbar{display:flex;justify-content:spa
 .notice{margin-top:20px;color:#8298b2;font-size:11px;text-align:right}
 @media(max-width:1000px){.app{grid-template-columns:225px minmax(0,1fr)}main{padding:24px 20px}.grid{grid-template-columns:1fr}.panel.chartpanel{max-width:none}}
 @media(max-width:680px){.app{display:block}.sidebar{position:relative;height:auto;padding:14px}.brand{padding-bottom:13px;margin-bottom:8px}.nav{display:flex;overflow:auto;gap:5px}.nav-title{display:none}.nav>button{white-space:nowrap;width:auto;flex:none}.nav .sub{display:flex;margin:0;padding:0;border:0}.nav .sub button{white-space:nowrap;width:auto}.nav button{font-size:12px;padding:10px}.brand strong{font-size:13px}main{padding:20px 14px}.topbar{align-items:flex-start}.userpill{font-size:11px}.cards{gap:10px}.card{padding:15px;min-height:135px}.cardvalue{font-size:25px}.cardlabel{font-size:12px}.donut{width:180px;height:180px}.legend{grid-template-columns:1fr 1fr}}
+
+/* Readability and logo upload improvements */
+:root{--text:#ffffff;--muted:#c0d2e8}
+.sidebar{padding:28px 18px}
+.brand{gap:15px}
+.brand strong{font-size:18px;color:#fff;font-weight:850}
+.brand small{font-size:13px;color:#7ee7f2;font-weight:750;letter-spacing:1px}
+.crest{width:76px;height:76px;min-width:76px;border:2px dashed #66d9ee;border-radius:16px;color:#fff;font-size:30px;overflow:hidden;cursor:pointer;position:relative;box-shadow:0 0 0 3px #173c58}
+.crest img{width:100%;height:100%;object-fit:contain;background:#fff}
+.logo-pick{display:block;position:absolute;inset:0;cursor:pointer}
+.logo-pick input{position:absolute;width:1px;height:1px;opacity:0}
+.logo-help{font-size:10px;color:#a9c8e5;text-align:center;margin-top:6px}
+.nav-title{font-size:13px;color:#80dce9;font-weight:800;letter-spacing:1px}
+.nav button{font-size:17px!important;font-weight:750!important;color:#fff!important;padding:16px 14px}
+.nav .sub button{font-size:15px!important;color:#e0edff!important}
+.nav button:hover,.nav button.active{background:#174b70;color:#fff!important;box-shadow:inset 3px 0 #49d9e8}
+.nav .sub button.active{background:#20527c}
+.ico{font-size:21px}
+.topbar h1{font-size:clamp(28px,3vw,38px);font-weight:850;color:#fff}
+.eyebrow{font-size:14px;color:#66e1ee;font-weight:850}
+.subline{font-size:16px;color:#d0e0f4}
+.userpill{font-size:15px;color:#fff;font-weight:750}
+.role-shortcut{border:1px solid #3a7198;background:linear-gradient(145deg,#173b5d,#102a45)}
+.role-shortcut .role-no{font-size:30px;color:#62e3ee}
+.role-shortcut strong{font-size:20px;color:#fff;font-weight:850}
+.role-shortcut small{font-size:14px;color:#d4e6fa}
+.section-head h2{font-size:21px;color:#fff}
+.section-head span{font-size:14px;color:#c0d2e8}
+.cardlabel{font-size:17px;color:#fff;font-weight:800}
+.cardvalue{font-size:34px;color:#fff}
+.cardhint{font-size:13px;color:#c1d5ec}
+.legend div{font-size:14px;color:#edf5ff}
+.lower h3{font-size:19px;color:#fff}
+.lower p{font-size:14px;color:#d0e0f4}
+.notice{font-size:13px;color:#b8cce4}
+@media(max-width:680px){
+ .brand strong{font-size:16px}
+ .brand small{font-size:11px}
+ .crest{width:64px;height:64px;min-width:64px}
+ .nav button{font-size:14px!important;padding:12px 11px}
+ .nav .sub button{font-size:13px!important}
+ .role-shortcut strong{font-size:18px}
+ .role-shortcut small{font-size:13px}
+ .cardlabel{font-size:14px}
+ .cardhint{font-size:12px}
+}
+
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="brand"><div class="crest" aria-label="ලාංඡන ස්ථානය">⚜</div><div><strong>යු.ආ.උ 03<br>රෙදිපිළි නිකුත් කිරීම</strong><small>LOGISTIC SECTION – 5 GR</small></div></div>
+ <div class="brand"><div><label class="crest logo-pick" title="ලාංඡනය Upload කරන්න"><span id="logoPlaceholder">＋</span><img id="unitLogo" alt="ඒකකයේ ලාංඡනය" hidden><input id="logoUpload" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="logo-help">ලාංඡනය Upload කරන්න</div></div><div><strong>යු.ආ.උ 03<br>රෙදිපිළි නිකුත් කිරීම</strong><small>LOGISTIC SECTION – 5 GR</small></div></div>
  <div class="nav-title">ප්‍රධාන මෙනුව</div>
  <nav class="nav">
   <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
@@ -45,7 +92,7 @@ main{padding:28px 34px 42px;min-width:0}.topbar{display:flex;justify-content:spa
  </nav>
 </aside>
 <main>
- <header class="topbar"><div><div class="eyebrow">LOGISTIC SECTION – 5 GR</div><h1>ආයුබෝවන්! Dashboard</h1><div class="subline">රෙදිපිළි කළමනාකරණ පද්ධතියේ ප්‍රධාන පුවරුව</div></div><div class="userpill">◉ Computer Operator</div></header>
+ <header class="topbar"><div><div class="eyebrow">LOGISTIC SECTION – 5 GR</div><h1>Dashboard</h1><div class="subline">රෙදිපිළි කළමනාකරණ පද්ධතියේ ප්‍රධාන පුවරුව</div></div><div class="userpill">◉ Computer Operator</div></header>
  <section class="role-shortcuts" aria-label="භූමිකා තේරීම">
   <button class="role-shortcut" data-page="qm"><span class="role-no">01</span><span><strong>QM</strong><small>උපකරණ පාලන නිලධාරි</small></span></button>
   <button class="role-shortcut" data-page="rq"><span class="role-no">02</span><span><strong>RQ</strong><small>රෙඋපාසැමේ</small></span></button>
@@ -70,5 +117,18 @@ main{padding:28px 34px 42px;min-width:0}.topbar{display:flex;justify-content:spa
 const toggle=document.getElementById('clothToggle'), sub=document.getElementById('clothSub');
 toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));sub.hidden=open;toggle.querySelector('.chev').textContent=open?'›':'⌄'});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-page]').forEach(x=>x.classList.remove('active'));b.classList.add('active');}));
+
+const logoInput=document.getElementById('logoUpload');
+const logoImage=document.getElementById('unitLogo');
+const logoPlaceholder=document.getElementById('logoPlaceholder');
+try{const savedLogo=localStorage.getItem('q03_unit_logo');if(savedLogo){logoImage.src=savedLogo;logoImage.hidden=false;logoPlaceholder.hidden=true;}}catch(e){}
+logoInput.addEventListener('change',()=>{
+ const file=logoInput.files&&logoInput.files[0];if(!file)return;
+ if(file.size>2*1024*1024){alert('කරුණාකර 2MB ට අඩු ලාංඡන රූපයක් තෝරන්න.');logoInput.value='';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{logoImage.src=reader.result;logoImage.hidden=false;logoPlaceholder.hidden=true;try{localStorage.setItem('q03_unit_logo',reader.result);}catch(e){alert('මෙම Browser එකේ ලාංඡනය Save කිරීමට ඉඩ ප්‍රමාණවත් නැහැ.');}};
+ reader.readAsDataURL(file);
+});
+
 </script>
 </body></html>
