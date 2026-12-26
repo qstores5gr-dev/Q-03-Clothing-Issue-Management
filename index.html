@@ -134,4 +134,20 @@ logoInput.addEventListener('change',()=>{
 });
 
 </script>
+<script>
+(function(){
+  function cleanRoleNumbers(){
+    document.querySelectorAll('.role-shortcut').forEach(function(card){
+      card.querySelectorAll('.role-no').forEach(function(node){node.remove();});
+      card.querySelectorAll('*').forEach(function(node){
+        if(node.children.length===0 && node.textContent){
+          node.textContent=node.textContent.replace(/^\\s*0[1-3]\\s*(?=(QM|RQ|Computer Operator))/i,'');
+        }
+      });
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',cleanRoleNumbers);
+  else cleanRoleNumbers();
+})();
+</script>
 </body></html>
