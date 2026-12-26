@@ -166,7 +166,7 @@ const moduleTitles={
  stock:['ගබඩා තොග විස්තර','රෙදිපිළි වර්ග අනුව ඉතිරි තොග සහ ලැබීම් කාණ්ඩ'],
  ledger2:['රෙදිපිළි II – භාරගැනීම්','සෙබළුන්ගෙන් ආපසු භාරගන්නා පාවිච්චියට නුසුදුසු රෙදිපිළි'],
  ledger3:['රෙදිපිළි III – භාරගැනීම්','පදක්කම් සහ නිල ලාංඡන භාරගැනීම්'],
- reports:['වාර්තා','දිනය, සෙබළා සහ රෙදිපිළි වර්ගය අනුව වාර්තා']
+ reports:['අනුමත වාර්තා','අනුමත කළ රෙදිපිළි නිකුත් කිරීම් පිළිබඳ වාර්තා']
 };
 function field(label,name,type='text',opts='',required=false){
  let control='';
@@ -202,7 +202,7 @@ function renderModule(page){
   html='<div class="module-note">RQ නිර්දේශය ලබාදීමෙන් තොගය අඩු නොවේ. අනුමැතිය සඳහා QM වෙත යොමු කෙරේ.</div>'+
    tableCard('RQ නිර්දේශ කළ යුතු ඉල්ලීම්',['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නම','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','නිර්දේශිත ප්‍රමාණය','ක්‍රියා']);
  }else if(page==='operator'){
-  html='<div class="role-tiles"><button class="role-tile" onclick="showPage(\'soldiers\')"><strong>♙ යුආඋ 01 පත්</strong><small>සෙබළුන් ලියාපදිංචිය</small></button><button class="role-tile" onclick="showPage(\'receipts\')"><strong>▤ රෙදිපිළි ලැබීම්</strong><small>ලැබුණු තොග ඇතුළත් කිරීම</small></button><button class="role-tile" onclick="showPage(\'requests\')"><strong>▤ රෙදිපිළි ඉල්ලුම් කිරීම්</strong><small>රෙදිපිළි වර්ගය සහ ඉල්ලුම් කරන ප්‍රමාණය</small></button><button class="role-tile" onclick="showPage(\'issueRequests\')"><strong>⇧ රෙදිපිළි නිකුත් කිරීම</strong><small>සෙබළාගේ විස්තර ඇතුළත් කර RQ වෙත යැවීම</small></button><button class="role-tile" onclick="showPage(\'issues\')"><strong>✓ සැබෑ නිකුත් කිරීම්</strong><small>භාරදුන් ප්‍රමාණය සටහන් කිරීම</small></button><button class="role-tile" onclick="showPage(\'ledger2\')"><strong>▧ රෙදිපිළි II</strong><small>ආපසු භාරගැනීම්</small></button><button class="role-tile" onclick="showPage(\'ledger3\')"><strong>✧ රෙදිපිළි III</strong><small>පදක්කම් සහ ලාංඡන</small></button><button class="role-tile" onclick="showPage(\'reports\')"><strong>▥ වාර්තා</strong><small>දත්ත වාර්තා</small></button></div>';
+  html='<div class="role-tiles"><button class="role-tile" onclick="showPage(\\'soldiers\\')"><strong>♙ යුආඋ 01 පත්</strong><small>සෙබළුන් ලියාපදිංචිය</small></button><button class="role-tile" onclick="showPage(\\'requests\\')"><strong>▤ රෙදිපිළි ඉල්ලුම් කිරීම</strong><small>රෙදිපිළි වර්ගය සහ ඉල්ලුම් කරනු ලබන ප්‍රමාණය</small></button><button class="role-tile" onclick="showPage(\\'receipts\\')"><strong>▤ රෙදිපිළි ලැබීම්</strong><small>ලැබුණු රෙදිපිළි තොග ඇතුළත් කිරීම</small></button><button class="role-tile" onclick="showPage(\\'issueRequests\\')"><strong>⇧ රෙදිපිළි නිකුත් කිරීම්</strong><small>සෙබළාගේ විස්තර සහ නිකුත් කළ යුතු ප්‍රමාණය RQ වෙත යැවීම</small></button><button class="role-tile" onclick="showPage(\\'reports\\')"><strong>▥ අනුමත වාර්තා</strong><small>අනුමත කළ රෙදිපිළි නිකුත් කිරීම් පිළිබඳ වාර්තා</small></button></div>';
  }else if(page==='soldiers'){
   html=formCard('නව සෙබළෙකු ලියාපදිංචි කිරීම',
    field('රෙජි අංකය','regNo','text','',true)+field('නිලය','rank','text','',true)+field('සම්පූර්ණ නම','name','text','',true)+field('WhatsApp අංකය','whatsapp','tel')+
