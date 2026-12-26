@@ -168,10 +168,11 @@ const moduleTitles={
  reports:['වාර්තා','දිනය, සෙබළා සහ රෙදිපිළි වර්ගය අනුව වාර්තා']
 };
 function field(label,name,type='text',opts='',required=false){
- return '<div class="field"><label>'+label+(required?' *':'')+'</label>'+
- (type==='select'?'<select name="'+name+'" '+(required?'required':'')+'><option value="">තෝරන්න</option>'+opts+'</select>':
- type==='textarea'?'<textarea name="'+name+'" placeholder="'+label+'"></textarea>':
- '<input name="'+name+'" type="'+type+'" placeholder="'+label+'" '+(required?'required':'')+'></div>');
+ let control='';
+ if(type==='select') control='<select name="'+name+'" '+(required?'required':'')+'><option value="">තෝරන්න</option>'+opts+'</select>';
+ else if(type==='textarea') control='<textarea name="'+name+'" placeholder="'+label+'"></textarea>';
+ else control='<input name="'+name+'" type="'+type+'" placeholder="'+label+'" '+(required?'required':'')+'>';
+ return '<div class="field"><label>'+label+(required?' *':'')+'</label>'+control+'</div>';
 }
 function opts(values){return values.map(v=>'<option>'+v+'</option>').join('');}
 function formCard(title,fields,submit='සුරකින්න'){
