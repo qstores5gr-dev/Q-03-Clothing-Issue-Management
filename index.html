@@ -112,7 +112,7 @@ main{padding:28px 34px 42px;min-width:0}.topbar{display:flex;justify-content:spa
   <div class="sub" id="clothSub">
    <button data-page="requests">රෙදිපිළි ඉල්ලුම් කිරීම</button>
    <button data-page="receipts">රෙදිපිළි ලැබීම්</button>
-   <button data-page="issues">රෙදිපිළි නිකුත් කිරීම්</button>
+   <button data-page="issueRequests">රෙදිපිළි නිකුත් කිරීම</button>
    <button data-page="stock">ගබඩාව තුළ පවතින තොග විස්තර</button>
   </div>
   <button data-page="ledger2"><span class="ico">▧</span>රෙදිපිළි II</button>
@@ -161,7 +161,8 @@ const moduleTitles={
  soldiers:['යුආඋ 01 පත් – සෙබළුන් ලියාපදිංචිය','සෙබළුන්ගේ මූලික තොරතුරු ඇතුළත් කිරීම සහ සෙවීම'],
  requests:['රෙදිපිළි ඉල්ලුම් කිරීම','සෙබළා සහ ඉල්ලුම් කරන රෙදිපිළි තොරතුරු ඇතුළත් කිරීම'],
  receipts:['රෙදිපිළි ලැබීම්','සැබෑවට ලැබුණු රෙදිපිළි ප්‍රමාණය තොගයට එක් කිරීම'],
- issues:['සැබෑ රෙදිපිළි නිකුත් කිරීම්','QM අනුමැතිය ලැබූ පසු සෙබළාට භාරදුන් ප්‍රමාණය සටහන් කිරීම'],
+ issueRequests:['රෙදිපිළි නිකුත් කිරීම','සෙබළාගේ තොරතුරු සහ නිකුත් කළ යුතු ප්‍රමාණය ඇතුළත් කර RQ වෙත යැවීම'],
+ issues:['සැබෑ නිකුත් කිරීම්','සෙබළාට භාරදුන් සැබෑ ප්‍රමාණය සටහන් කිරීම'],
  stock:['ගබඩා තොග විස්තර','රෙදිපිළි වර්ග අනුව ඉතිරි තොග සහ ලැබීම් කාණ්ඩ'],
  ledger2:['රෙදිපිළි II – භාරගැනීම්','සෙබළුන්ගෙන් ආපසු භාරගන්නා පාවිච්චියට නුසුදුසු රෙදිපිළි'],
  ledger3:['රෙදිපිළි III – භාරගැනීම්','පදක්කම් සහ නිල ලාංඡන භාරගැනීම්'],
@@ -195,13 +196,13 @@ function renderModule(page){
  }
  document.getElementById('dashboardView').hidden=true;document.getElementById('moduleView').hidden=false;
  if(page==='qm'){
-  html='<div class="module-note">මෙහි පෙන්වන්නේ RQ නිර්දේශ කළ ඉල්ලීම් පමණි. අනුමැතිය ලබාදීමෙන් තොගය අඩු නොවේ.</div>'+
-   tableCard('QM අනුමැතිය සඳහා ඉල්ලීම්',['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නම','රෙදිපිළි වර්ගය','RQ නිර්දේශය','තීරණය','ක්‍රියා']);
+  html='<div class="module-note">මෙහි පෙන්වන්නේ RQ විසින් නිර්දේශ කළ රෙදිපිළි නිකුත් කිරීම් පමණි. සෑම සෙබළෙකුගේම පේළියේ WhatsApp බට්න් එකක් ඇත. අනුමැතිය ලබාදීමෙන් තොගය අඩු නොවේ.</div>'+
+   '<section class="module-card"><h3>QM අනුමැතිය සඳහා රෙදිපිළි නිකුත් කිරීම්</h3><div class="search-row"><input type="search" placeholder="රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','RQ නිර්දේශය','WhatsApp','අනුමැතිය'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody><tr><td class="empty-row" colspan="10">RQ නිර්දේශ දත්ත සම්බන්ධ කළ පසු සෑම සෙබළෙකුගේම පේළිය සහ WhatsApp බට්න් මෙහි පෙන්වනු ඇත.</td></tr></tbody></table></div></section>';
  }else if(page==='rq'){
   html='<div class="module-note">RQ නිර්දේශය ලබාදීමෙන් තොගය අඩු නොවේ. අනුමැතිය සඳහා QM වෙත යොමු කෙරේ.</div>'+
    tableCard('RQ නිර්දේශ කළ යුතු ඉල්ලීම්',['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නම','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','නිර්දේශිත ප්‍රමාණය','ක්‍රියා']);
  }else if(page==='operator'){
-  html='<div class="role-tiles"><button class="role-tile" onclick="showPage(\'soldiers\')"><strong>♙ යුආඋ 01 පත්</strong><small>සෙබළුන් ලියාපදිංචිය</small></button><button class="role-tile" onclick="showPage(\'receipts\')"><strong>▤ රෙදිපිළි ලැබීම්</strong><small>ලැබුණු තොග ඇතුළත් කිරීම</small></button><button class="role-tile" onclick="showPage(\'issues\')"><strong>⇧ සැබෑ නිකුත් කිරීම්</strong><small>භාරදුන් ප්‍රමාණය සටහන් කිරීම</small></button><button class="role-tile" onclick="showPage(\'ledger2\')"><strong>▧ රෙදිපිළි II</strong><small>ආපසු භාරගැනීම්</small></button><button class="role-tile" onclick="showPage(\'ledger3\')"><strong>✧ රෙදිපිළි III</strong><small>පදක්කම් සහ ලාංඡන</small></button><button class="role-tile" onclick="showPage(\'reports\')"><strong>▥ වාර්තා</strong><small>දත්ත වාර්තා</small></button></div>';
+  html='<div class="role-tiles"><button class="role-tile" onclick="showPage('soldiers')"><strong>♙ යුආඋ 01 පත්</strong><small>සෙබළුන් ලියාපදිංචිය</small></button><button class="role-tile" onclick="showPage('receipts')"><strong>▤ රෙදිපිළි ලැබීම්</strong><small>ලැබුණු තොග ඇතුළත් කිරීම</small></button><button class="role-tile" onclick="showPage('requests')"><strong>▤ රෙදිපිළි ඉල්ලුම් කිරීම්</strong><small>රෙදිපිළි වර්ගය සහ ඉල්ලුම් කරන ප්‍රමාණය</small></button><button class="role-tile" onclick="showPage('issueRequests')"><strong>⇧ රෙදිපිළි නිකුත් කිරීම</strong><small>සෙබළාගේ විස්තර ඇතුළත් කර RQ වෙත යැවීම</small></button><button class="role-tile" onclick="showPage('issues')"><strong>✓ සැබෑ නිකුත් කිරීම්</strong><small>භාරදුන් ප්‍රමාණය සටහන් කිරීම</small></button><button class="role-tile" onclick="showPage('ledger2')"><strong>▧ රෙදිපිළි II</strong><small>ආපසු භාරගැනීම්</small></button><button class="role-tile" onclick="showPage('ledger3')"><strong>✧ රෙදිපිළි III</strong><small>පදක්කම් සහ ලාංඡන</small></button><button class="role-tile" onclick="showPage('reports')"><strong>▥ වාර්තා</strong><small>දත්ත වාර්තා</small></button></div>';
  }else if(page==='soldiers'){
   html=formCard('නව සෙබළෙකු ලියාපදිංචි කිරීම',
    field('රෙජි අංකය','regNo','text','',true)+field('නිලය','rank','text','',true)+field('සම්පූර්ණ නම','name','text','',true)+field('WhatsApp අංකය','whatsapp','tel')+
@@ -211,13 +212,17 @@ function renderModule(page){
    field('සටහන්','notes','textarea'),'සෙබළා සුරකින්න')+
    tableCard('ලියාපදිංචි සෙබළුන්',['රෙජි අංකය','නිලය','නම','WhatsApp අංකය','සේවය කරන ස්ථානය','සේවයේ තත්ත්වය','යුආඋ 01 පත්']);
  }else if(page==='requests'){
-  html='<div class="module-note">එක් ඉල්ලුම් අංකයක් යටතේ රෙදිපිළි වර්ග කිහිපයක් ඇතුළත් කළ හැක. සෙබළාගේ තොරතුරු ලියාපදිංචි ලැයිස්තුවෙන් තෝරාගත යුතුය.</div>'+
-   formCard('නව රෙදිපිළි ඉල්ලුම',field('දිනය','date','date','',true)+field('සෙබළාගේ රෙජි අංකය','regNo','text','',true)+field('ඉල්ලුම් කරන ස්ථානය','requestPlace','select',opts(['ඒකකය තුළ','අරෙසේ','තාවකාලික යාකිරීම්']),true)+field('රෙදිපිළි වර්ගය','clothingType','text','',true)+field('ඉල්ලුම් කරන ප්‍රමාණය','quantity','number','',true)+field('සටහන්','notes','textarea'),'ඉල්ලුම ඇතුළත් කරන්න')+
+  html='<div class="module-note">මෙහි රෙදිපිළි වර්ගය සහ ඉල්ලුම් කරනු ලබන ප්‍රමාණය ඇතුළත් කරන්න. එක් ඉල්ලුමකට රෙදිපිළි වර්ග කිහිපයක් එක් කළ හැක.</div>'+
+   formCard('නව රෙදිපිළි ඉල්ලුම',field('දිනය','date','date','',true)+field('රෙදිපිළි වර්ගය','clothingType','text','',true)+field('ඉල්ලුම් කරනු ලබන ප්‍රමාණය','quantity','number','',true)+field('සටහන්','notes','textarea'),'ඉල්ලුම ඇතුළත් කරන්න')+
    tableCard('ඉල්ලුම් ඉතිහාසය',['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','සෙබළා','ස්ථානය','රෙදිපිළි වර්ගය','ප්‍රමාණය','තත්ත්වය']);
  }else if(page==='receipts'){
   html='<div class="module-note">සැබෑවට ලැබුණු සම්පූර්ණ ප්‍රමාණය ලැබීම් කාණ්ඩයක් ලෙස තොගයට එක්වේ. ඉල්ලූ ප්‍රමාණය සහ ලැබුණු ප්‍රමාණය වෙන වෙනම සටහන් වේ.</div>'+
    formCard('රෙදිපිළි ලැබීමක් ඇතුළත් කරන්න',field('දිනය','date','date','',true)+field('ඉල්ලුම් අංකය','requestNo')+field('රෙදිපිළි වර්ගය','clothingType','text','',true)+field('ඉල්ලූ ප්‍රමාණය','orderedQty','number')+field('සැබෑවට ලැබුණු ප්‍රමාණය','receivedQty','number','',true)+field('සටහන්','notes','textarea'),'ලැබීම සුරකින්න')+
    tableCard('ලැබීම් ඉතිහාසය',['ලැබීම් අංකය','දිනය','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','ලැබුණු ප්‍රමාණය','තොගයට එක්කළ ප්‍රමාණය']);
+ }else if(page==='issueRequests'){
+  html='<div class="module-note">සෙබළාගේ ලියාපදිංචි තොරතුරු සමඟ නිකුත් කළ යුතු රෙදිපිළි සහ ප්‍රමාණය ඇතුළත් කර RQ වෙත යවන්න. මෙය යැවීමෙන් හෝ RQ නිර්දේශයෙන් තොගය අඩු නොවේ.</div>'+
+   formCard('රෙදිපිළි නිකුත් කිරීම සඳහා විස්තර',field('රෙජි අංකය','regNo','text','',true)+field('නිලය','rank','text','',true)+field('නම','name','text','',true)+field('රෙදිපිළි වර්ගය','clothingType','text','',true)+field('නිකුත් කිරීම','issueType','text','',true)+field('ප්‍රමාණය','quantity','number','',true),'RQ වෙත යවන්න')+
+   tableCard('RQ වෙත යැවූ රෙදිපිළි නිකුත් කිරීම්',['දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','නිකුත් කිරීම','ප්‍රමාණය','තත්ත්වය']);
  }else if(page==='issues'){
   html='<div class="module-note">භාරදීම සටහන් කළ විට පමණක් FIFO ක්‍රමයට පැරණිතම ලැබීම් කාණ්ඩයෙන් තොගය අඩු වේ. වෙනත් සෙබළෙකු භාරගන්නේ නම් සැබෑ භාරගත් පුද්ගලයා තෝරන්න.</div>'+
    formCard('සැබෑ භාරදීම සටහන් කරන්න',field('අනුමත ඉල්ලුම් අංකය','requestNo','text','',true)+field('නියමිත සෙබළාගේ රෙජි අංකය','intendedRegNo','text','',true)+field('රෙදිපිළි වර්ගය','clothingType','text','',true)+field('සැබෑවට භාරදුන් ප්‍රමාණය','issuedQty','number','',true)+field('භාරගත් පුද්ගලයාගේ රෙජි අංකය','collectorRegNo','text','',true)+field('භාරදීම සටහන් කළේ','issuedBy','text','',true)+field('සටහන්','notes','textarea'),'භාරදීම සුරකින්න')+
