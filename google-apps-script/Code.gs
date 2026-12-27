@@ -253,7 +253,7 @@ function completeApprovedIssue(requestNo, issuedBy) {
     const approvalCol = headerMap_(approvalHeaders);
     const approvalRow = approvalData.slice(1).find(function(row) {
       return String(row[approvalCol["ඉල්ලුම් අංකය"]]).trim() === requestNo &&
-        String(row[approvalCol["තීරණය"]]).trim() === "අනුමතයි";
+        String(row[approvalCol["තීරණය"]]).trim().indexOf("අනුමත") === 0;
     });
     if (!approvalRow) throw new Error("QM විසින් අනුමත කළ ඉල්ලීමක් නොවේ.");
 
