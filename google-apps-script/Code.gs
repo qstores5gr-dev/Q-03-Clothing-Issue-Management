@@ -492,6 +492,35 @@ function ensureBulkRequestSheet_() {
   }
   return sheet;
 }
+function saveClothingReceipt_(params) {
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try {
+    const requestNo=String(params.requestNo||"").trim(),clothingType=String(params.clothingType||"").trim();
+    const dateText=String(params.date||"").trim(),orderedQty=Number(params.orderedQty),receivedQty=Number(params.receivedQty),notes=String(params.notes||"").trim();
+    if(!requestNo||!clothingType||!dateText||!Number.isInteger(receivedQty)||receivedQty<1)throw new Error("අවශ්‍ය සියලු විස්තර සහ ලැබුණු ධන පූර්ණ සංඛ්‍යා ප්‍රමාණයක් ඇතුළත් කරන්න.");
+    const requestLine=getBulkReceiptRequestOptions().find(function(x){return x.requestNo===requestNo&&x.clothingType===clothingType;});
+    if(!requestLine)throw new Error("තෝරාගත් ඉල්ලුම් අංකයට අදාළ රෙදිපිළි වර්ගය හමු නොවීය.");
+    if(Number(requestLine.requestedQty)!==orderedQty)throw new Error("ඉල්ලූ ප්‍රමාණය ඉල්ලීම් පත්‍රයේ දත්ත සමඟ නොගැළපේ. නැවත තෝරන්න.");
+    const parts=dateText.split("-");if(parts.length!==3)throw new Error("දිනය නිවැරදිව ඇතුළත් කරන්න.");
+    const receiptDate=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));if(isNaN(receiptDate.getTime()))throw new Error("දිනය නිවැරදි නොවේ.");
+    const ss=getDatabase_(),receiptSheet=ss.getSheetByName("රෙදිපිළි ලැබීම්"),movementSheet=ss.getSheetByName("තොග චලනයන්");
+    if(!receiptSheet||!movementSheet)throw new Error("ලැබීම් හෝ තොග චලන පත්‍රය හමු නොවීය.");
+    const now=new Date(),receiptNo="REC-"+Utilities.formatDate(now,Session.getScriptTimeZone(),"yyyyMMdd-HHmmss")+"-"+Utilities.getUuid().substring(0,4).toUpperCase();
+    const rh=receiptSheet.getRange(1,1,1,receiptSheet.getLastColumn()).getValues()[0],rm=headerMap_(rh),rr=new Array(rh.length).fill("");
+    rr[rm["ලැබීම් අංකය"]]=receiptNo;rr[rm["දිනය"]]=receiptDate;rr[rm["ඉල්ලුම් අංකය"]]=requestNo;rr[rm["රෙදිපිළි වර්ගය"]]=clothingType;
+    rr[rm["ඉල්ලුම් කළ ප්‍රමාණය"]]=orderedQty;rr[rm["සැබෑවට ලැබුණු ප්‍රමාණය"]]=receivedQty;rr[rm["ලැබුණු ප්‍රමාණයෙන් තොගයට එක්කළ ප්‍රමාණය"]]=receivedQty;
+    rr[rm["සටහන්"]]=notes;rr[rm["ඇතුළත් කළේ"]]=Session.getActiveUser().getEmail()||"Computer Operator";
+    const mh=movementSheet.getRange(1,1,1,movementSheet.getLastColumn()).getValues()[0],mm=headerMap_(mh),mr=new Array(mh.length).fill("");
+    const previous=getAvailableClothingTypes().reduce(function(sum,x){return sum+(x.clothingType===clothingType?x.availableQty:0);},0);
+    mr[mm["චලන අංකය"]]=receiptNo;mr[mm["දිනය"]]=receiptDate;mr[mm["රෙදිපිළි වර්ගය"]]=clothingType;mr[mm["චලන වර්ගය"]]="ලැබීම";
+    mr[mm["ලැබීම් අංකය"]]=receiptNo;mr[mm["ඉල්ලුම් අංකය"]]=requestNo;mr[mm["ඇතුළත් ප්‍රමාණය"]]=receivedQty;mr[mm["නිකුත් ප්‍රමාණය"]]=0;
+    mr[mm["ඉතිරි ප්‍රමාණය"]]=previous+receivedQty;mr[mm["FIFO කාණ්ඩය"]]=receiptNo;mr[mm["සටහන්"]]=notes||"තොග රෙදිපිළි ලැබීම";
+    receiptSheet.getRange(receiptSheet.getLastRow()+1,1,1,rr.length).setValues([rr]);
+    movementSheet.getRange(movementSheet.getLastRow()+1,1,1,mr.length).setValues([mr]);
+    SpreadsheetApp.flush();return {success:true,receiptNo:receiptNo,receivedQty:receivedQty};
+  } finally {lock.releaseLock();}
+}
+
 function saveBulkClothingRequest_(params) {
   const lock=LockService.getScriptLock();lock.waitLock(30000);
   try {
@@ -524,7 +553,9 @@ function doPost(e) {
   let result;
   try {
     if (!/^q03_[A-Za-z0-9_]+$/.test(token)) throw new Error("ආරක්ෂක ටෝකනය වලංගු නැත.");
-    if (String(params.action || "") === "submitBulkClothingRequest") {
+    if (String(params.action || "") === "saveClothingReceipt") {
+      result = saveClothingReceipt_(params);
+    } else if (String(params.action || "") === "submitBulkClothingRequest") {
       result = saveBulkClothingRequest_(params);
     } else if (String(params.action || "") === "submitClothingRequest") {
       result = saveClothingIssueRequest_(params);
