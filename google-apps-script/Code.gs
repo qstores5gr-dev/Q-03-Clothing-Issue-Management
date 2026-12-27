@@ -218,137 +218,62 @@ function getDatabase_() {
  * Call only after the soldier has physically received the clothing.
  * Uses FIFO receipt batches and prevents duplicate completion.
  */
-function completeApprovedIssue(requestNo, issuedBy) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(30000);
+
+/**
+ * Completes physical handover for one approved clothing line.
+ * FIFO stock is reduced only after explicit Computer Operator confirmation.
+ */
+function completeApprovedIssue(requestNo, issuedBy, clothingType) {
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
   try {
-    requestNo = String(requestNo || "").trim();
-    issuedBy = String(issuedBy || "").trim();
-    if (!requestNo) throw new Error("ඉල්ලුම් අංකය අවශ්‍යයි.");
-    if (!issuedBy) throw new Error("නිකුත් කිරීම සටහන් කරන නිලධාරියාගේ නම අවශ්‍යයි.");
-
-    const ss = getDatabase_();
-    const reqSheet = ss.getSheetByName("රෙදිපිළි ඉල්ලුම්");
-    const approvalSheet = ss.getSheetByName("QM අනුමැති");
-    const receiptSheet = ss.getSheetByName("රෙදිපිළි ලැබීම්");
-    const movementSheet = ss.getSheetByName("තොග චලනයන්");
-    const issueSheet = ss.getSheetByName("සැබෑ නිකුත් කිරීම්");
-
-    const reqData = reqSheet.getDataRange().getValues();
-    const reqHeaders = reqData[0];
-    const reqCol = headerMap_(reqHeaders);
-    const reqIndex = reqData.findIndex(function(row, i) {
-      return i > 0 && String(row[reqCol["ඉල්ලුම් අංකය"]]).trim() === requestNo;
+    requestNo=String(requestNo||"").trim();issuedBy=String(issuedBy||"").trim();clothingType=String(clothingType||"").trim();
+    if(!requestNo||!issuedBy||!clothingType)throw new Error("ඉල්ලුම් අංකය, රෙදිපිළි වර්ගය සහ භාරදීම සටහන් කරන නිලධාරියාගේ නම අවශ්‍යයි.");
+    const ss=getDatabase_(),reqSheet=ss.getSheetByName("රෙදිපිළි ඉල්ලුම්"),approvalSheet=ss.getSheetByName("QM අනුමැති");
+    const receiptSheet=ss.getSheetByName("රෙදිපිළි ලැබීම්"),movementSheet=ss.getSheetByName("තොග චලනයන්");
+    const reqData=reqSheet.getDataRange().getValues(),reqCol=headerMap_(reqData[0]);
+    const reqIndex=reqData.findIndex(function(row,i){return i>0&&String(row[reqCol["ඉල්ලුම් අංකය"]]).trim()===requestNo&&String(row[reqCol["රෙදිපිළි වර්ගය"]]).trim()===clothingType;});
+    if(reqIndex<1)throw new Error("අදාළ සෙබළාගේ රෙදිපිළි ඉල්ලීම හමු නොවීය.");
+    const reqRow=reqData[reqIndex];
+    if(String(reqRow[reqCol["නිකුත් කිරීම සම්පූර්ණයි"]]||"").trim()==="ඔව්")throw new Error("මෙම රෙදිපිළි වර්ගය දැනටමත් භාරදී අවසන්.");
+    const approvalData=approvalSheet.getDataRange().getValues(),approvalCol=headerMap_(approvalData[0]);
+    const approvalRow=approvalData.slice(1).find(function(row){
+      return String(row[approvalCol["ඉල්ලුම් අංකය"]]).trim()===requestNo&&String(row[approvalCol["රෙදිපිළි වර්ගය"]]).trim()===clothingType&&String(row[approvalCol["තීරණය"]]).trim()==="අනුමත කර ඇත";
     });
-    if (reqIndex < 1) throw new Error("අදාළ ඉල්ලීම හමු නොවීය.");
-
-    const reqRow = reqData[reqIndex];
-    if (String(reqRow[reqCol["නිකුත් කිරීම සම්පූර්ණයි"]]).toLowerCase() === "true" ||
-        String(reqRow[reqCol["නිකුත් කිරීම සම්පූර්ණයි"]]).trim() === "ඔව්") {
-      throw new Error("මෙම ඉල්ලීම දැනටමත් නිකුත් කර අවසන්.");
-    }
-
-    const approvalData = approvalSheet.getDataRange().getValues();
-    const approvalHeaders = approvalData[0];
-    const approvalCol = headerMap_(approvalHeaders);
-    const approvalRow = approvalData.slice(1).find(function(row) {
-      return String(row[approvalCol["ඉල්ලුම් අංකය"]]).trim() === requestNo &&
-        String(row[approvalCol["තීරණය"]]).trim().indexOf("අනුමත") === 0;
+    if(!approvalRow)throw new Error("මෙම රෙදිපිළි වර්ගය QM විසින් අනුමත කර නැත.");
+    const approvedQty=Number(approvalRow[approvalCol["අනුමත ප්‍රමාණය"]]);
+    if(!(approvedQty>0))throw new Error("අනුමත ප්‍රමාණය නිවැරදි නැත.");
+    const receiptData=receiptSheet.getDataRange().getValues(),receiptCol=headerMap_(receiptData[0]);
+    const movementData=movementSheet.getDataRange().getValues(),movementCol=headerMap_(movementData[0]);
+    const batches=receiptData.slice(1).map(function(row,i){return{
+      rowNumber:i+2,date:row[receiptCol["දිනය"]] instanceof Date?row[receiptCol["දිනය"]].getTime():new Date(row[receiptCol["දිනය"]]).getTime(),
+      receiptNo:String(row[receiptCol["ලැබීම් අංකය"]]||""),type:String(row[receiptCol["රෙදිපිළි වර්ගය"]]||"").trim(),
+      qty:Number(row[receiptCol["ලැබුණු ප්‍රමාණයෙන් තොගයට එක්කළ ප්‍රමාණය"]])||0
+    };}).filter(function(batch){return batch.type===clothingType&&batch.qty>0;}).sort(function(a,b){return(a.date||0)-(b.date||0)||a.rowNumber-b.rowNumber;});
+    const usedByBatch={};
+    movementData.slice(1).forEach(function(row){const receiptNo=String(row[movementCol["ලැබීම් අංකය"]]||"");if(receiptNo&&String(row[movementCol["රෙදිපිළි වර්ගය"]]||"").trim()===clothingType)usedByBatch[receiptNo]=(usedByBatch[receiptNo]||0)+(Number(row[movementCol["නිකුත් ප්‍රමාණය"]])||0);});
+    const allocations=[];let remaining=approvedQty;
+    batches.forEach(function(batch){if(remaining<=0)return;const available=Math.max(0,batch.qty-(usedByBatch[batch.receiptNo]||0));const take=Math.min(available,remaining);if(take>0){allocations.push({batch:batch,qty:take});remaining-=take;}});
+    if(remaining>0)throw new Error("ප්‍රමාණවත් තොගයක් නැත. අවශ්‍ය ප්‍රමාණය: "+approvedQty+", හිඟය: "+remaining);
+    const now=new Date(),regNo=String(approvalRow[approvalCol["රෙජි අංකය"]]||reqRow[reqCol["රෙජි අංකය"]]||""),soldierName=String(reqRow[reqCol["නම"]]||"");
+    const issueNo="ISS-"+Utilities.formatDate(now,Session.getScriptTimeZone(),"yyyyMMdd-HHmmss")+"-"+Utilities.getUuid().substring(0,4).toUpperCase();
+    allocations.forEach(function(allocation){appendSheetRecord("තොග චලනයන්",{
+      "චලන අංකය":issueNo+"-"+allocation.batch.receiptNo,"දිනය":now,"රෙදිපිළි වර්ගය":clothingType,"චලන වර්ගය":"නිකුත් කිරීම",
+      "ලැබීම් අංකය":allocation.batch.receiptNo,"ඉල්ලුම් අංකය":requestNo,"රෙජි අංකය":regNo,
+      "ඇතුළත් ප්‍රමාණය":0,"නිකුත් ප්‍රමාණය":allocation.qty,
+      "ඉතිරි ප්‍රමාණය":allocation.batch.qty-(usedByBatch[allocation.batch.receiptNo]||0)-allocation.qty,
+      "FIFO කාණ්ඩය":allocation.batch.receiptNo,"සටහන්":"QM අනුමැතියෙන් පසු සැබෑ භාරදීම"
+    });});
+    appendSheetRecord("සැබෑ නිකුත් කිරීම්",{
+      "නිකුත් අංකය":issueNo,"දිනය":now,"ඉල්ලුම් අංකය":requestNo,"රෙජි අංකය":regNo,
+      "නියමිත සෙබළාගේ නම":soldierName,"රෙදිපිළි වර්ගය":clothingType,"නිකුත් කළ ප්‍රමාණය":approvedQty,
+      "භාරගත් රෙජි අංකය":regNo,"භාරගත් පුද්ගලයාගේ නම":soldierName,
+      "භාරදීම සටහන් කළේ":issuedBy,"සටහන්":"QM අනුමත කළ ප්‍රමාණය සම්පූර්ණයෙන් භාර දෙන ලදී."
     });
-    if (!approvalRow) throw new Error("QM විසින් අනුමත කළ ඉල්ලීමක් නොවේ.");
-
-    const itemType = String(approvalRow[approvalCol["රෙදිපිළි වර්ගය"]] || reqRow[reqCol["රෙදිපිළි වර්ගය"]]).trim();
-    const approvedQty = Number(approvalRow[approvalCol["අනුමත ප්‍රමාණය"]]);
-    if (!itemType || !(approvedQty > 0)) throw new Error("අනුමත රෙදිපිළි වර්ගය හෝ ප්‍රමාණය නිවැරදි නැත.");
-
-    const receiptData = receiptSheet.getDataRange().getValues();
-    const receiptHeaders = receiptData[0];
-    const receiptCol = headerMap_(receiptHeaders);
-    const movementData = movementSheet.getDataRange().getValues();
-    const movementHeaders = movementData[0];
-    const movementCol = headerMap_(movementHeaders);
-
-    const batches = receiptData.slice(1).map(function(row, i) {
-      return {
-        row: row,
-        rowNumber: i + 2,
-        date: row[receiptCol["දිනය"]] instanceof Date ? row[receiptCol["දිනය"]].getTime() : new Date(row[receiptCol["දිනය"]]).getTime(),
-        receiptNo: String(row[receiptCol["ලැබීම් අංකය"]] || ""),
-        type: String(row[receiptCol["රෙදිපිළි වර්ගය"]] || "").trim(),
-        qty: Number(row[receiptCol["ලැබුණු ප්‍රමාණයෙන් තොගයට එක්කළ ප්‍රමාණය"]]) || 0
-      };
-    }).filter(function(batch) {
-      return batch.type === itemType && batch.qty > 0;
-    }).sort(function(a, b) {
-      return (a.date || 0) - (b.date || 0) || a.rowNumber - b.rowNumber;
-    });
-
-    const usedByBatch = {};
-    movementData.slice(1).forEach(function(row) {
-      const receiptNo = String(row[movementCol["ලැබීම් අංකය"]] || "");
-      if (receiptNo && String(row[movementCol["රෙදිපිළි වර්ගය"]] || "").trim() === itemType) {
-        usedByBatch[receiptNo] = (usedByBatch[receiptNo] || 0) + (Number(row[movementCol["නිකුත් ප්‍රමාණය"]]) || 0);
-      }
-    });
-
-    const allocations = [];
-    let remaining = approvedQty;
-    batches.forEach(function(batch) {
-      if (remaining <= 0) return;
-      const available = Math.max(0, batch.qty - (usedByBatch[batch.receiptNo] || 0));
-      const take = Math.min(available, remaining);
-      if (take > 0) {
-        allocations.push({ batch: batch, qty: take });
-        remaining -= take;
-      }
-    });
-    if (remaining > 0) throw new Error("ප්‍රමාණවත් තොගයක් නැත. අවශ්‍ය ප්‍රමාණය: " + approvedQty + ", හිඟය: " + remaining);
-
-    const now = new Date();
-    const regNo = String(approvalRow[approvalCol["රෙජි අංකය"]] || reqRow[reqCol["රෙජි අංකය"]] || "");
-    const soldierName = String(reqRow[reqCol["නම"]] || "");
-    const issueNo = "ISS-" + Utilities.formatDate(now, Session.getScriptTimeZone(), "yyyyMMdd-HHmmss");
-
-    allocations.forEach(function(allocation) {
-      const movementRecord = {
-        "චලන අංකය": issueNo + "-" + allocation.batch.receiptNo,
-        "දිනය": now,
-        "රෙදිපිළි වර්ගය": itemType,
-        "චලන වර්ගය": "නිකුත් කිරීම",
-        "ලැබීම් අංකය": allocation.batch.receiptNo,
-        "ඉල්ලුම් අංකය": requestNo,
-        "රෙජි අංකය": regNo,
-        "ඇතුළත් ප්‍රමාණය": 0,
-        "නිකුත් ප්‍රමාණය": allocation.qty,
-        "ඉතිරි ප්‍රමාණය": allocation.batch.qty - (usedByBatch[allocation.batch.receiptNo] || 0) - allocation.qty,
-        "FIFO කාණ්ඩය": allocation.batch.receiptNo,
-        "සටහන්": "QM අනුමැතියෙන් පසු සැබෑ භාරදීම"
-      };
-      appendSheetRecord("තොග චලනයන්", movementRecord);
-    });
-
-    appendSheetRecord("සැබෑ නිකුත් කිරීම්", {
-      "නිකුත් අංකය": issueNo,
-      "දිනය": now,
-      "ඉල්ලුම් අංකය": requestNo,
-      "රෙජි අංකය": regNo,
-      "නියමිත සෙබළාගේ නම": soldierName,
-      "රෙදිපිළි වර්ගය": itemType,
-      "නිකුත් කළ ප්‍රමාණය": approvedQty,
-      "භාරගත් රෙජි අංකය": regNo,
-      "භාරගත් පුද්ගලයාගේ නම": soldierName,
-      "භාරදීම සටහන් කළේ": issuedBy,
-      "සටහන්": "QM අනුමත කළ ප්‍රමාණය සම්පූර්ණයෙන් භාර දෙන ලදී."
-    });
-
-    reqSheet.getRange(reqIndex + 1, reqCol["සෙබළා රෙදිපිළි ලබාගෙන ඇත"] + 1).setValue("ඔව්");
-    reqSheet.getRange(reqIndex + 1, reqCol["නිකුත් කිරීම සම්පූර්ණයි"] + 1).setValue("ඔව්");
+    reqSheet.getRange(reqIndex+1,reqCol["සෙබළා රෙදිපිළි ලබාගෙන ඇත"]+1).setValue("ඔව්");
+    reqSheet.getRange(reqIndex+1,reqCol["නිකුත් කිරීම සම්පූර්ණයි"]+1).setValue("ඔව්");
     SpreadsheetApp.flush();
-
-    return { success: true, requestNo: requestNo, issueNo: issueNo, issuedQty: approvedQty, clothingType: itemType };
-  } finally {
-    lock.releaseLock();
-  }
+    return{success:true,requestNo:requestNo,issueNo:issueNo,issuedQty:approvedQty,clothingType:clothingType};
+  } finally {lock.releaseLock();}
 }
 
 /** Creates a header-name to zero-based-column map and validates required columns. */
@@ -380,6 +305,12 @@ function doGet(e) {
       result = { success: true, data: getBulkClothingRequestHistory() };
     } else if (action === "issueRequestHistory") {
       result = { success: true, data: getClothingIssueRequestHistory() };
+    } else if (action === "rqIssueQueue") {
+      result = { success: true, data: getIssueWorkflowRows_("rq") };
+    } else if (action === "qmIssueQueue") {
+      result = { success: true, data: getIssueWorkflowRows_("qm") };
+    } else if (action === "approvedIssueReports") {
+      result = { success: true, data: getIssueWorkflowRows_("approved") };
     } else {
       throw new Error("නොදන්නා API ක්‍රියාවකි.");
     }
@@ -450,12 +381,99 @@ function getClothingIssueRequestHistory() {
   return getSheetRows("රෙදිපිළි ඉල්ලුම්").slice(-200).reverse().map(function(row) {
     const date = row["දිනය"] instanceof Date ? Utilities.formatDate(row["දිනය"], Session.getScriptTimeZone(), "dd/MM/yyyy") : String(row["දිනය"] || "");
     return { requestNo: row["ඉල්ලුම් අංකය"] || "", date: date, regNo: row["රෙජි අංකය"] || "", rank: row["නිලය"] || "",
-      name: row["නම"] || "", clothingType: row["රෙදිපිළි වර්ගය"] || "", quantity: row["ඉල්ලුම් කළ ප්‍රමාණය"] || "", status: row["RQ නිර්දේශ තත්ත්වය"] || "" };
+      name: row["නම"] || "", clothingType: row["රෙදිපිළි වර්ගය"] || "", quantity: row["ඉල්ලුම් කළ ප්‍රමාණය"] || "", status: row["RQ නිර්දේශ තත්ත්වය"] || "", qmStatus: row["QM අනුමැති තත්ත්වය"] || "" };
   });
 }
 
 
 /** Unit-level bulk clothing requisitions; kept separate from individual soldier issue requests. */
+
+/** Returns individual soldier clothing requests in the correct RQ/QM/operator queue. */
+function getIssueWorkflowRows_(mode) {
+  const ss=getDatabase_(),sh=ss.getSheetByName("රෙදිපිළි ඉල්ලුම්");
+  if(!sh)throw new Error("රෙදිපිළි ඉල්ලුම් පත්‍රය හමු නොවීය.");
+  const values=sh.getDataRange().getValues();if(values.length<2)return [];
+  const col=headerMap_(values[0]),rqRows=getSheetRows("RQ නිර්දේශ"),qmRows=getSheetRows("QM අනුමැති");
+  const soldiers=getSoldierRegister(),soldierMap={};soldiers.forEach(s=>soldierMap[String(s.regNo).trim()]=s);
+  return values.slice(1).map(function(row){
+    const requestNo=String(row[col["ඉල්ලුම් අංකය"]]||"").trim();
+    const clothingType=String(row[col["රෙදිපිළි වර්ගය"]]||"").trim();
+    if(!requestNo||!clothingType)return null;
+    const rqStatus=String(row[col["RQ නිර්දේශ තත්ත්වය"]]||"").trim();
+    const qmStatus=String(row[col["QM අනුමැති තත්ත්වය"]]||"").trim();
+    const completed=String(row[col["නිකුත් කිරීම සම්පූර්ණයි"]]||"").trim()==="ඔව්";
+    if(mode==="rq"&&rqStatus!=="RQ වෙත යවා ඇත")return null;
+    if(mode==="qm"&&rqStatus!=="නිර්දේශ කර ඇත")return null;
+    if(mode==="approved"&&(qmStatus!=="අනුමත කර ඇත"||completed))return null;
+    const regNo=String(row[col["රෙජි අංකය"]]||"").trim();
+    const rq=rqRows.filter(x=>String(x["ඉල්ලුම් අංකය"]).trim()===requestNo&&String(x["රෙදිපිළි වර්ගය"]).trim()===clothingType).slice(-1)[0]||{};
+    const qm=qmRows.filter(x=>String(x["ඉල්ලුම් අංකය"]).trim()===requestNo&&String(x["රෙදිපිළි වර්ගය"]).trim()===clothingType).slice(-1)[0]||{};
+    const soldier=soldierMap[regNo]||{},date=row[col["දිනය"]];
+    return {
+      requestNo:requestNo,
+      date:date instanceof Date?Utilities.formatDate(date,Session.getScriptTimeZone(),"dd/MM/yyyy"):String(date||""),
+      regNo:regNo,rank:String(row[col["නිලය"]]||""),name:String(row[col["නම"]]||""),
+      clothingType:clothingType,quantity:Number(row[col["ඉල්ලුම් කළ ප්‍රමාණය"]])||0,
+      status:rqStatus,qmStatus:qmStatus,
+      recommendedQty:Number(rq["නිර්දේශිත ප්‍රමාණය"])||0,
+      approvedQty:Number(qm["අනුමත ප්‍රමාණය"])||0,
+      whatsapp:String(soldier.whatsapp||""),completed:completed
+    };
+  }).filter(Boolean).reverse();
+}
+
+/** Record RQ's decision for one clothing line only; no stock movement occurs. */
+function saveRqRecommendation_(params) {
+  const requestNo=String(params.requestNo||"").trim(),type=String(params.clothingType||"").trim();
+  const qty=Number(params.recommendedQty),decision=String(params.decision||"").trim(),officer=String(params.officer||"").trim();
+  if(!requestNo||!type||!officer||["නිර්දේශ කර ඇත","නිර්දේශ නොකළේය"].indexOf(decision)<0)throw new Error("RQ තීරණයේ තොරතුරු අසම්පූර්ණයි.");
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try {
+    const sh=getDatabase_().getSheetByName("රෙදිපිළි ඉල්ලුම්"),values=sh.getDataRange().getValues(),col=headerMap_(values[0]);
+    const index=values.findIndex(function(row,i){return i>0&&String(row[col["ඉල්ලුම් අංකය"]]).trim()===requestNo&&String(row[col["රෙදිපිළි වර්ගය"]]).trim()===type&&String(row[col["RQ නිර්දේශ තත්ත්වය"]]).trim()==="RQ වෙත යවා ඇත";});
+    if(index<1)throw new Error("RQ වෙත යොමු කළ ඉල්ලීම හමු නොවීය හෝ දැනටමත් තීරණය කර ඇත.");
+    const requested=Number(values[index][col["ඉල්ලුම් කළ ප්‍රමාණය"]])||0;
+    if(decision==="නිර්දේශ කර ඇත"&&(!Number.isInteger(qty)||qty<1||qty>requested))throw new Error("නිර්දේශිත ප්‍රමාණය ඉල්ලූ ප්‍රමාණයට වඩා වැඩි විය නොහැක.");
+    const now=new Date();
+    appendSheetRecord("RQ නිර්දේශ",{
+      "නිර්දේශ අංකය":"RQ-"+Utilities.getUuid().substring(0,8),
+      "ඉල්ලුම් අංකය":requestNo,"රෙජි අංකය":values[index][col["රෙජි අංකය"]],
+      "රෙදිපිළි වර්ගය":type,"නිර්දේශිත ප්‍රමාණය":decision==="නිර්දේශ කර ඇත"?qty:0,
+      "තීරණය":decision,"නිර්දේශ කළේ":officer,"දිනය":now,"සටහන්":""
+    });
+    sh.getRange(index+1,col["RQ නිර්දේශ තත්ත්වය"]+1).setValue(decision);
+    sh.getRange(index+1,col["RQ නිර්දේශ කළ දිනය"]+1).setValue(now);
+    sh.getRange(index+1,col["QM අනුමැති තත්ත්වය"]+1).setValue(decision==="නිර්දේශ කර ඇත"?"QM අනුමැතිය බලාපොරොත්තුවෙන්":"RQ විසින් නිර්දේශ නොකළේය");
+    SpreadsheetApp.flush();return {success:true};
+  } finally {lock.releaseLock();}
+}
+
+/** Record QM's decision for an RQ-recommended clothing line; stock remains unchanged. */
+function saveQmApproval_(params) {
+  const requestNo=String(params.requestNo||"").trim(),type=String(params.clothingType||"").trim();
+  const qty=Number(params.approvedQty),decision=String(params.decision||"").trim(),officer=String(params.officer||"").trim();
+  if(!requestNo||!type||!officer||["අනුමත කර ඇත","ප්‍රතික්ෂේප කර ඇත"].indexOf(decision)<0)throw new Error("QM තීරණයේ තොරතුරු අසම්පූර්ණයි.");
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try {
+    const sh=getDatabase_().getSheetByName("රෙදිපිළි ඉල්ලුම්"),values=sh.getDataRange().getValues(),col=headerMap_(values[0]);
+    const index=values.findIndex(function(row,i){return i>0&&String(row[col["ඉල්ලුම් අංකය"]]).trim()===requestNo&&String(row[col["රෙදිපිළි වර්ගය"]]).trim()===type&&String(row[col["RQ නිර්දේශ තත්ත්වය"]]).trim()==="නිර්දේශ කර ඇත"&&String(row[col["QM අනුමැති තත්ත්වය"]]||"").trim()==="QM අනුමැතිය බලාපොරොත්තුවෙන්";});
+    if(index<1)throw new Error("QM සඳහා RQ නිර්දේශිත ඉල්ලීම හමු නොවීය හෝ දැනටමත් තීරණය කර ඇත.");
+    const rq=getSheetRows("RQ නිර්දේශ").filter(x=>String(x["ඉල්ලුම් අංකය"]).trim()===requestNo&&String(x["රෙදිපිළි වර්ගය"]).trim()===type).slice(-1)[0]||{};
+    const max=Number(rq["නිර්දේශිත ප්‍රමාණය"])||0;
+    if(decision==="අනුමත කර ඇත"&&(!Number.isInteger(qty)||qty<1||qty>max))throw new Error("අනුමත ප්‍රමාණය RQ නිර්දේශිත ප්‍රමාණයට වඩා වැඩි විය නොහැක.");
+    const now=new Date();
+    appendSheetRecord("QM අනුමැති",{
+      "අනුමැති අංකය":"QM-"+Utilities.getUuid().substring(0,8),
+      "ඉල්ලුම් අංකය":requestNo,"රෙජි අංකය":values[index][col["රෙජි අංකය"]],
+      "රෙදිපිළි වර්ගය":type,"අනුමත ප්‍රමාණය":decision==="අනුමත කර ඇත"?qty:0,
+      "තීරණය":decision,"අනුමත කළේ":officer,"දිනය":now,"සටහන්":""
+    });
+    sh.getRange(index+1,col["QM අනුමැති තත්ත්වය"]+1).setValue(decision);
+    sh.getRange(index+1,col["QM අනුමත කළ දිනය"]+1).setValue(now);
+    SpreadsheetApp.flush();return {success:true};
+  } finally {lock.releaseLock();}
+}
+
 function ensureBulkRequestSheet_() {
   const ss=getDatabase_(),name="තොග රෙදිපිළි ඉල්ලුම්";
   let sheet=ss.getSheetByName(name);
@@ -506,6 +524,12 @@ function doPost(e) {
       result = saveClothingIssueRequest_(params);
     } else if (String(params.action || "") === "updateSoldierRegister") {
       result = updateSoldierRegister_(params);
+    } else if (String(params.action || "") === "recommendClothingIssue") {
+      result = saveRqRecommendation_(params);
+    } else if (String(params.action || "") === "approveClothingIssue") {
+      result = saveQmApproval_(params);
+    } else if (String(params.action || "") === "completeClothingIssue") {
+      result = completeApprovedIssue(params.requestNo, params.issuedBy, params.clothingType);
     } else {
       throw new Error("නොදන්නා දත්ත සුරැකීමේ ක්‍රියාවකි.");
     }
