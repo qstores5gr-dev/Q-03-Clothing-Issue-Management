@@ -183,18 +183,55 @@ function formCard(title,fields,submit='සුරකින්න'){
 }
 let soldierSearchResults=[];
 let soldierSearchTimer=null;
+// Set this to the deployed Google Apps Script Web App URL after deployment.
+const Q03_APPS_SCRIPT_URL = 'PASTE_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+let soldierSearchTimer=null;
+let soldierSearchResults=[];
+let q03JsonpSequence=0;
+let q03AvailableClothing=[];
+function q03CallApi(action, params, onSuccess, onError){
+ if(!Q03_APPS_SCRIPT_URL || Q03_APPS_SCRIPT_URL.indexOf('PASTE_')===0){
+  if(onError)onError(new Error('Apps Script Web App URL එක තවම ඇතුළත් කර නැත.'));
+  return;
+ }
+ const callbackName='q03Jsonp_'+(++q03JsonpSequence);
+ const query=new URLSearchParams(Object.assign({action:action,callback:callbackName},params||{}));
+ const script=document.createElement('script');
+ const cleanup=()=>{try{delete window[callbackName];}catch(e){window[callbackName]=undefined;}if(script.parentNode)script.parentNode.removeChild(script);};
+ const timeout=setTimeout(()=>{cleanup();if(onError)onError(new Error('Google Sheet සම්බන්ධතාවයට ප්‍රතිචාරයක් ලැබුණේ නැත.'));},12000);
+ window[callbackName]=function(result){clearTimeout(timeout);cleanup();if(result&&result.success){if(onSuccess)onSuccess(result.data||[]);}else if(onError)onError(new Error(result&&result.error?result.error:'දත්ත ලබාගැනීම අසාර්ථකයි.'));};
+ script.onerror=function(){clearTimeout(timeout);cleanup();if(onError)onError(new Error('Apps Script Web App URL හෝ Deployment අවසර පරීක්ෂා කරන්න.'));};
+ script.src=Q03_APPS_SCRIPT_URL+'?'+query.toString();
+ document.head.appendChild(script);
+}
+function loadAvailableClothingTypes(){
+ q03CallApi('availableClothingTypes',{},function(items){
+  q03AvailableClothing=items||[];
+  document.querySelectorAll('#issueItemRows select[name="clothingType[]"]').forEach(select=>{
+   const selected=select.value;
+   select.innerHTML='<option value="">ගබඩා තොගයෙන් තෝරන්න</option>'+q03AvailableClothing.map(item=>'<option value="'+String(item.clothingType).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'">'+String(item.clothingType).replace(/&/g,'&amp;').replace(/</g,'&lt;')+' (ඉතිරි: '+item.availableQty+')</option>').join('');
+   if(q03AvailableClothing.some(item=>item.clothingType===selected))select.value=selected;
+  });
+ },function(error){console.warn(error.message);});
+}
 function searchSoldierSuggestions(value){
  const box=document.getElementById('soldierSuggestions');
  if(!box)return;
  const q=String(value||'').trim();
- if(q.length<2){box.hidden=true;box.innerHTML='';return;}
+ if(q.length<2){box.hidden=true;box.innerHTML='';soldierSearchResults=[];return;}
  clearTimeout(soldierSearchTimer);
  soldierSearchTimer=setTimeout(function(){
-  // The live Apps Script search endpoint will populate these suggestions once Web App access is connected.
-  box.innerHTML='<div class="suggestion-empty">සෙබළුන්ගේ Google Sheet සෙවුම සම්බන්ධ කළ පසු ගැළපෙන නම් මෙහි පෙන්වනු ඇත.</div>';
-  box.hidden=false;
- },180);
+  box.hidden=false;box.innerHTML='<div class="suggestion-empty">Google Sheet වෙතින් සෙබළුන් සොයමින්...</div>';
+  q03CallApi('searchSoldiers',{q:q},function(results){
+   const current=document.getElementById('issueRegNo');
+   if(!current||current.value.trim()!==q)return;
+   soldierSearchResults=results||[];
+   if(!soldierSearchResults.length){box.innerHTML='<div class="suggestion-empty">ගැළපෙන සෙබළෙකු හමු නොවීය.</div>';return;}
+   box.innerHTML=soldierSearchResults.map((soldier,index)=>'<button type="button" class="suggestion-option" onclick="chooseSoldierSuggestion('+index+')"><strong>'+escapeHtml(soldier.regNo)+'</strong> — '+escapeHtml(soldier.rank)+' '+escapeHtml(soldier.name)+'</button>').join('');
+  },function(error){box.innerHTML='<div class="suggestion-empty">'+escapeHtml(error.message)+'</div>';});
+ },250);
 }
+function escapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function handleSoldierSearchKey(event){
  if(event.key==='Escape'){const box=document.getElementById('soldierSuggestions');if(box)box.hidden=true;}
 }
@@ -207,8 +244,8 @@ function chooseSoldierSuggestion(index){
  document.getElementById('soldierSuggestions').hidden=true;
 }
 function issueItemRowHtml(n){
- return '<div class="form-grid issue-item-row" style="margin:10px 0;padding:14px;border:1px solid #29435e;border-radius:12px">'+
- '<div class="field"><label>රෙදිපිළි වර්ගය *</label><select name="clothingType[]" required><option value="">ගබඩා තොගයෙන් තෝරන්න</option></select></div>'+
+ const options='<option value="">ගබඩා තොගයෙන් තෝරන්න</option>'+q03AvailableClothing.map(item=>'<option value="'+escapeHtml(item.clothingType)+'">'+escapeHtml(item.clothingType)+' (ඉතිරි: '+item.availableQty+')</option>').join('');\n return '<div class="form-grid issue-item-row" style="margin:10px 0;padding:14px;border:1px solid #29435e;border-radius:12px">'+
+ '<div class="field"><label>රෙදිපිළි වර්ගය *</label><select name="clothingType[]" required>'+options+'</select></div>'+
  '<div class="field"><label>නිකුත් කිරීම *</label><input name="issueType[]" type="text" placeholder="නිකුත් කිරීමේ විස්තරය" required></div>'+
  '<div class="field"><label>ප්‍රමාණය *</label><input name="quantity[]" type="number" min="1" step="1" placeholder="ප්‍රමාණය" required></div>'+
  (n>1?'<div class="field"><label>පේළිය</label><button type="button" class="action-btn secondary" onclick="this.closest(\'.issue-item-row\').remove()">− මෙම පේළිය ඉවත් කරන්න</button></div>':'')+
@@ -217,7 +254,7 @@ function issueItemRowHtml(n){
 function addIssueItemRow(){
  const host=document.getElementById('issueItemRows');
  if(!host)return;
- host.insertAdjacentHTML('beforeend',issueItemRowHtml(host.querySelectorAll('.issue-item-row').length+1));
+ host.insertAdjacentHTML('beforeend',issueItemRowHtml(host.querySelectorAll('.issue-item-row').length+1));\n loadAvailableClothingTypes();
 }
 function tableCard(title,headers){
  return '<section class="module-card"><h3>'+title+'</h3><div class="search-row"><input type="search" placeholder="මෙහි සොයන්න..." oninput="filterTable(this)"></div><div class="table-wrap"><table class="data-table"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody><tr><td class="empty-row" colspan="'+headers.length+'">දත්ත Google Sheet සමඟ සම්බන්ධ කළ පසු මෙහි පෙන්වනු ඇත.</td></tr></tbody></table></div></section>';
@@ -285,7 +322,7 @@ function renderModule(page){
   html='<div class="module-note">මෙහි පෙන්වන්නේ QM විසින් අනුමත කළ සියලුම රෙදිපිළි ඉල්ලීම් පමණි. එක් එක් අනුමත ඉල්ලීම සඳහා WhatsApp මඟින් සෙබළාට දැනුම් දී, ඔහු ගබඩාවට පැමිණ රෙදිපිළි භාරගත් පසුව පමණක් “නිකුත් කළෙමි” බට්න් එක ඔබන්න. WhatsApp පණිවිඩය යැවීමෙන් තොගය අඩු නොවේ.</div>'+
    '<section class="module-card"><h3>QM අනුමත කළ රෙදිපිළි ඉල්ලීම්</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','අනුමත ප්‍රමාණය','WhatsApp','නිකුත් කිරීම'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody><tr><td class="empty-row" colspan="9">QM විසින් අනුමත කළ ඉල්ලීම් Google Sheet සමඟ සම්බන්ධ කළ පසු සියලුම අනුමත ඉල්ලීම් මෙහි වෙන වෙනම පෙන්වනු ඇත. එක් එක් පේළියේ WhatsApp සහ “නිකුත් කළෙමි” ක්‍රියාකාරකම් ලබාදේ.</td></tr></tbody></table></div></section>';
  }
- host.innerHTML=html;
+ host.innerHTML=html;\n if(page==='issueRequests')loadAvailableClothingTypes();
  host.querySelectorAll('form.module-form').forEach(f=>f.addEventListener('submit',e=>{
   e.preventDefault();
   if(f.id==='multiIssueForm'){
