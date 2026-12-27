@@ -590,7 +590,13 @@ function renderModule(page){
  if(page==='soldiers')loadSoldierRegister();
  host.querySelectorAll('form.module-form').forEach(f=>f.addEventListener('submit',e=>{
   e.preventDefault();
-  if(f.querySelector('#bulkItemRows')){
+  if(f.querySelector('#receiptRequestNo')){
+   const requestNo=f.querySelector('[name="requestNo"]').value.trim(),clothingType=f.querySelector('[name="clothingType"]').value.trim(),date=f.querySelector('[name="date"]').value;
+   const orderedQty=Number(f.querySelector('[name="orderedQty"]').value),receivedQty=Number(f.querySelector('[name="receivedQty"]').value),notes=f.querySelector('[name="notes"]').value.trim();
+   if(!requestNo||!clothingType||!date||!Number.isInteger(receivedQty)||receivedQty<1){alert('ඉල්ලුම් අංකය, රෙදිපිළි වර්ගය, දිනය සහ ලැබුණු නිවැරදි ප්‍රමාණය ඇතුළත් කරන්න.');return;}
+   const submit=f.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Google Sheet වෙත සුරකිමින්...';
+   q03PostApi('saveClothingReceipt',{date:date,requestNo:requestNo,clothingType:clothingType,orderedQty:orderedQty,receivedQty:receivedQty,notes:notes},function(result){alert('රෙදිපිළි ලැබීම Google Sheet එකේ සුරැකී තොගයට එක් කළා.\\nලැබීම් අංකය: '+result.receiptNo);renderModule('receipts');},function(error){submit.disabled=false;submit.textContent='ලැබීම සුරකින්න';alert('ලැබීම සුරැකීමට නොහැකි විය: '+error.message);});
+  }else if(f.querySelector('#bulkItemRows')){
    const items=[];for(const row of f.querySelectorAll('.bulk-item-row')){const type=row.querySelector('[name="bulkClothingType[]"]').value.trim();const rawQty=row.querySelector('[name="bulkQuantity[]"]').value;const qty=Number(rawQty);if(!type&&!rawQty)continue;if(!type||!Number.isInteger(qty)||qty<1){alert('සෑම රෙදිපිළි පේළියකටම වර්ගය සහ නිවැරදි ප්‍රමාණය ඇතුළත් කරන්න.');return;}items.push({clothingType:type,quantity:qty});}
    if(!items.length){alert('අවම වශයෙන් එක් රෙදිපිළි වර්ගයක් සහ ප්‍රමාණයක් ඇතුළත් කරන්න.');return;}
    const submit=f.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Google Sheet වෙත සුරකිමින්...';
