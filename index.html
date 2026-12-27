@@ -233,6 +233,32 @@ function escapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/
 function handleSoldierSearchKey(event){
  if(event.key==='Escape'){const box=document.getElementById('soldierSuggestions');if(box)box.hidden=true;}
 }
+function searchSoldierSuggestionsFor(value,inputId,boxId,formId){
+ const box=document.getElementById(boxId);if(!box)return;
+ const q=String(value||'').trim();
+ if(q.length<2){box.hidden=true;box.innerHTML='';soldierSearchResults=[];return;}
+ clearTimeout(soldierSearchTimer);
+ soldierSearchTimer=setTimeout(function(){
+  box.hidden=false;box.innerHTML='<div class="suggestion-empty">Google Sheet වෙතින් සෙබළුන් සොයමින්...</div>';
+  q03CallApi('searchSoldiers',{q:q},function(results){
+   const input=document.getElementById(inputId);if(!input||input.value.trim()!==q)return;
+   soldierSearchResults=results||[];
+   if(!soldierSearchResults.length){box.innerHTML='<div class="suggestion-empty">ගැළපෙන සෙබළෙකු හමු නොවීය.</div>';return;}
+   box.innerHTML=soldierSearchResults.map((soldier,index)=>'<button type="button" class="suggestion-option" onclick="chooseSoldierSuggestionFor('+index+',\''+inputId+'\',\''+boxId+'\',\''+formId+'\')"><strong>'+escapeHtml(soldier.regNo)+'</strong> — '+escapeHtml(soldier.rank)+' '+escapeHtml(soldier.name)+'</button>').join('');
+  },function(error){box.innerHTML='<div class="suggestion-empty">'+escapeHtml(error.message)+'</div>';});
+ },250);
+}
+function handleSoldierSearchKeyFor(event,boxId){
+ if(event.key==='Escape'){const box=document.getElementById(boxId);if(box)box.hidden=true;}
+}
+function chooseSoldierSuggestionFor(index,inputId,boxId,formId){
+ const soldier=soldierSearchResults[index];if(!soldier)return;
+ const form=document.getElementById(formId);if(!form)return;
+ form.querySelector('[name="regNo"]').value=soldier.regNo||'';
+ form.querySelector('[name="rank"]').value=soldier.rank||'';
+ form.querySelector('[name="name"]').value=soldier.name||'';
+ const box=document.getElementById(boxId);if(box)box.hidden=true;
+}
 function chooseSoldierSuggestion(index){
  const soldier=soldierSearchResults[index];if(!soldier)return;
  document.getElementById('issueRegNo').value=soldier.regNo||'';
@@ -315,8 +341,12 @@ function renderModule(page){
    tableCard('ලැබීම් කාණ්ඩ (FIFO)',['ලැබීම් අංකය','දිනය','රෙදිපිළි වර්ගය','මුල් ප්‍රමාණය','දැනට ඉතිරි ප්‍රමාණය']);
  }else if(page==='ledger2'||page==='ledger3'){
   const is2=page==='ledger2';
-  html=formCard(is2?'රෙදිපිළි II භාරගැනීමක් ඇතුළත් කරන්න':'රෙදිපිළි III භාරගැනීමක් ඇතුළත් කරන්න',
-   field('දිනය','date','date','',true)+field('සෙබළාගේ රෙජි අංකය','regNo','text','',true)+field('නිලය','rank','text','',true)+field('නම','name','text','',true)+field(is2?'රෙදිපිළි වර්ගය':'භාණ්ඩ වර්ගය','itemType','text','',true)+field('ප්‍රමාණය','quantity','number','',true)+field('සටහන්','notes','textarea'),'භාරගැනීම සුරකින්න')+
+  const soldierFields=is2
+   ? '<div class="field soldier-reg-field"><label>සෙබළාගේ රෙජි අංකය *</label><input id="ledger2RegNo" name="regNo" type="text" placeholder="රෙජි අංකයේ කොටසක් ඇතුළත් කරන්න..." autocomplete="off" required oninput="searchSoldierSuggestionsFor(this.value,\'ledger2RegNo\',\'ledger2Suggestions\',\'ledger2Form\')" onkeydown="handleSoldierSearchKeyFor(event,\'ledger2Suggestions\')"><div id="ledger2Suggestions" class="suggestion-list" hidden></div><small>රෙජි අංකයේ කොටසක් ටයිප් කළ විට ගැළපෙන සෙබළුන් පෙන්වයි.</small></div>'+field('නිලය','rank','text','',true)+field('නම','name','text','',true)
+   : field('සෙබළාගේ රෙජි අංකය','regNo','text','',true)+field('නිලය','rank','text','',true)+field('නම','name','text','',true);
+  html='<section class="module-card"><h3>'+(is2?'රෙදිපිළි II භාරගැනීමක් ඇතුළත් කරන්න':'රෙදිපිළි III භාරගැනීමක් ඇතුළත් කරන්න')+'</h3><form id="'+(is2?'ledger2Form':'ledger3Form')+'" class="module-form"><div class="form-grid">'+
+   field('දිනය','date','date','',true)+soldierFields+field(is2?'රෙදිපිළි වර්ගය':'භාණ්ඩ වර්ගය','itemType','text','',true)+field('ප්‍රමාණය','quantity','number','',true)+field('සටහන්','notes','textarea')+
+   '</div><div class="form-footer"><button class="action-btn" type="submit">භාරගැනීම සුරකින්න</button></div></form></section>'+
    tableCard(is2?'රෙදිපිළි II භාරගැනීම් ඉතිහාසය':'රෙදිපිළි III භාරගැනීම් ඉතිහාසය',['අංකය','දිනය','රෙජි අංකය','නිලය','නම','භාණ්ඩ වර්ගය','ප්‍රමාණය']);
  }else if(page==='reports'){
   html='<div class="module-note">මෙහි පෙන්වන්නේ QM විසින් අනුමත කළ සියලුම රෙදිපිළි ඉල්ලීම් පමණි. එක් එක් අනුමත ඉල්ලීම සඳහා WhatsApp මඟින් සෙබළාට දැනුම් දී, ඔහු ගබඩාවට පැමිණ රෙදිපිළි භාරගත් පසුව පමණක් “නිකුත් කළෙමි” බට්න් එක ඔබන්න. WhatsApp පණිවිඩය යැවීමෙන් තොගය අඩු නොවේ.</div>'+
