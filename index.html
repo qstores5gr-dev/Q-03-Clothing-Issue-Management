@@ -98,6 +98,10 @@ main{padding:28px 34px 42px;min-width:0}.topbar{display:flex;justify-content:spa
 @media(max-width:850px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.role-tiles{grid-template-columns:1fr}}
 @media(max-width:600px){.form-grid{grid-template-columns:1fr}.module-head{display:block}.module-actions{margin-top:13px}.module-card{padding:15px}.module-head h2{font-size:23px}}
 
+
+.voucher-tools p{color:var(--muted);font-size:13px}.voucher-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}.voucher-page{position:relative;width:min(100%,850px);margin:18px auto;background:#fff;box-shadow:0 8px 28px #0005;line-height:0}.voucher-page canvas{display:block;width:100%;height:auto}.voucher-fields{position:absolute;inset:0;line-height:normal}.voucher-field{position:absolute;min-width:0;min-height:0;margin:0;padding:0 2px;border:1px dashed #8aa2b9;background:#ffffff22;color:#111;font:12px Arial,sans-serif;outline:none;border-radius:0}.voucher-field:focus{background:#e9f4ff88;border:1px solid #2878c8;z-index:2}.voucher-field.cell{padding:0 1px;text-align:center;font-size:10px}.voucher-field.small{font-size:10px}.voucher-field.multi{resize:none;overflow:hidden}.voucher-status-error{color:#ff9a9a}
+@media print{@page{size:letter portrait;margin:0}body.voucher-printing *{visibility:hidden!important}body.voucher-printing #moduleContent,body.voucher-printing #moduleContent *{visibility:visible!important}body.voucher-printing .voucher-tools>h3,body.voucher-printing .voucher-tools>p,body.voucher-printing .voucher-toolbar,body.voucher-printing #voucherStatus{display:none!important}body.voucher-printing .voucher-tools{position:absolute!important;left:0!important;top:0!important;width:8.5in!important;margin:0!important;padding:0!important;border:0!important;background:white!important;box-shadow:none!important}body.voucher-printing .voucher-page{display:block!important;visibility:visible!important;width:8.5in!important;height:11in!important;margin:0!important;box-shadow:none!important}body.voucher-printing .voucher-page canvas{width:8.5in!important;height:11in!important}body.voucher-printing .voucher-field{border:0!important;background:transparent!important;color:#000!important;font:8pt Arial,sans-serif!important;padding:0 1px!important}body.voucher-printing .voucher-field.cell{font-size:7pt!important}}
+@media(max-width:700px){.voucher-page{width:100%}.voucher-field{font-size:8px}.voucher-field.cell{font-size:7px}}
 </style>
 </head>
 <body>
@@ -116,6 +120,7 @@ main{padding:28px 34px 42px;min-width:0}.topbar{display:flex;justify-content:spa
    <button data-page="receipts">රෙදිපිළි ලැබීම්</button>
    <button data-page="issueRequests">රෙදිපිළි නිකුත් කිරීම</button>
    <button data-page="stock">ගබඩාව තුළ පවතින තොග විස්තර</button>
+   <button data-page="voucher02">යුආපොදු 02 පත්‍රිකා මුද්‍රණය</button>
   </div>
   <button data-page="ledger2"><span class="ico">▧</span>රෙදිපිළි II</button>
   <button data-page="ledger3"><span class="ico">✧</span>රෙදිපිළි III</button>
@@ -166,6 +171,7 @@ const moduleTitles={
  issueRequests:['රෙදිපිළි නිකුත් කිරීම','සෙබළාගේ තොරතුරු සහ නිකුත් කළ යුතු ප්‍රමාණය ඇතුළත් කර RQ වෙත යැවීම'],
  issues:['සැබෑ නිකුත් කිරීම්','සෙබළාට භාරදුන් සැබෑ ප්‍රමාණය සටහන් කිරීම'],
  stock:['ගබඩා තොග විස්තර','රෙදිපිළි වර්ග අනුව ඉතිරි තොග සහ ලැබීම් කාණ්ඩ'],
+ voucher02:['යුආපොදු 02 පත්‍රිකා මුද්‍රණය','මුල් පත්‍රිකාවේ හිස් ස්ථානවල අතින් ටයිප් කර මුද්‍රණය කරන්න'],
  ledger2:['රෙදිපිළි II – භාරගැනීම්','සෙබළුන්ගෙන් ආපසු භාරගන්නා පාවිච්චියට නුසුදුසු රෙදිපිළි'],
  ledger3:['රෙදිපිළි III – භාරගැනීම්','පදක්කම් සහ නිල ලාංඡන භාරගැනීම්'],
  reports:['අනුමත වාර්තා','අනුමත කළ රෙදිපිළි නිකුත් කිරීම් පිළිබඳ වාර්තා']
@@ -463,6 +469,8 @@ function renderModule(page){
  }else if(page==='stock'){
   html=tableCard('රෙදිපිළි වර්ග අනුව වත්මන් තොගය',['රෙදිපිළි වර්ගය','මුළු ලැබීම්','මුළු නිකුත් කිරීම්','ඉතිරි තොගය','කාණ්ඩ විස්තර'])+
    tableCard('ලැබීම් කාණ්ඩ (FIFO)',['ලැබීම් අංකය','දිනය','රෙදිපිළි වර්ගය','මුල් ප්‍රමාණය','දැනට ඉතිරි ප්‍රමාණය']);
+ }else if(page==='voucher02'){
+  html='<section class="module-card voucher-tools"><h3>යුආපොදු 02 – ISSUE AND RECEIPT VOUCHER</h3><p>ඔබගේ මුල් PDF පත්‍රිකාව එක් වරක් තෝරන්න. එය මෙම Browser එකේ සුරැකෙන අතර, පසුව හිස් ස්ථානවල ටයිප් කර මුද්‍රණය කළ හැකිය.</p><div class="voucher-toolbar"><label class="action-btn secondary" for="voucherPdfUpload">මුල් PDF පත්‍රිකාව තෝරන්න</label><input id="voucherPdfUpload" type="file" accept="application/pdf" hidden><button class="action-btn secondary" type="button" id="voucherClearBtn">PDF නැවත තෝරන්න</button><button class="action-btn" type="button" id="voucherPrintBtn">මුද්‍රණය කරන්න</button></div><div id="voucherStatus" class="module-note">මුල් යුආපොදු 02 PDF ගොනුව තෝරන්න.</div><div id="voucherPage" class="voucher-page" hidden><canvas id="voucherCanvas"></canvas><div id="voucherFields" class="voucher-fields"></div></div></section>';
  }else if(page==='ledger2'||page==='ledger3'){
   const is2=page==='ledger2';
   const soldierFields=is2
@@ -478,6 +486,7 @@ function renderModule(page){
  }
  host.innerHTML=html;
  if(page==='issueRequests')loadAvailableClothingTypes();
+ if(page==='voucher02')initVoucher02();
  if(page==='soldiers')loadSoldierRegister();
  host.querySelectorAll('form.module-form').forEach(f=>f.addEventListener('submit',e=>{
   e.preventDefault();
@@ -491,6 +500,83 @@ function renderModule(page){
  document.getElementById('moduleTitle').textContent=titles[0];
  document.getElementById('moduleSubtitle').textContent=titles[1];
 }
+
+const Q03_VOUCHER_STORAGE_KEY='q03_yuapodhu02_pdf_v1';
+let q03VoucherPdfBytes=null;
+let q03VoucherPdfLoading=false;
+function initVoucher02(){
+ const upload=document.getElementById('voucherPdfUpload');
+ const status=document.getElementById('voucherStatus');
+ const page=document.getElementById('voucherPage');
+ const print=document.getElementById('voucherPrintBtn');
+ const clear=document.getElementById('voucherClearBtn');
+ if(!upload||!status||!page)return;
+ if(typeof window.pdfjsLib==='undefined'){
+  status.textContent='PDF පෙන්වීමේ පුස්තකාලය ලබාගනිමින්...';
+  const lib=document.createElement('script');lib.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  lib.onload=()=>{if(window.pdfjsLib)window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';loadSavedVoucherPdf();};
+  lib.onerror=()=>{status.textContent='PDF පෙන්වීමේ සේවාව ලබාගත නොහැකි විය. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න.';};
+  document.head.appendChild(lib);
+ }else loadSavedVoucherPdf();
+ upload.onchange=()=>{
+  const file=upload.files&&upload.files[0];if(!file)return;
+  if(file.type!=='application/pdf'){status.textContent='PDF ගොනුවක් තෝරන්න.';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+   try{localStorage.setItem(Q03_VOUCHER_STORAGE_KEY,reader.result);q03VoucherPdfBytes=new Uint8Array(reader.result.split(',')[1]?atob(reader.result.split(',')[1]).split('').map(c=>c.charCodeAt(0)):[]);renderVoucherPdf();}
+   catch(e){status.textContent='PDF එක Browser එකේ සුරැකීමට නොහැකි විය. වෙනත් PDF එකක් උත්සාහ කරන්න.';}
+  };
+  reader.readAsDataURL(file);
+ };
+ if(clear)clear.onclick=()=>{localStorage.removeItem(Q03_VOUCHER_STORAGE_KEY);q03VoucherPdfBytes=null;page.hidden=true;status.textContent='නව මුල් PDF පත්‍රිකාවක් තෝරන්න.';upload.click();};
+ if(print)print.onclick=()=>{if(page.hidden)return;document.body.classList.add('voucher-printing');window.print();setTimeout(()=>document.body.classList.remove('voucher-printing'),500);};
+}
+function loadSavedVoucherPdf(){
+ const status=document.getElementById('voucherStatus');if(!status)return;
+ const saved=localStorage.getItem(Q03_VOUCHER_STORAGE_KEY);
+ if(!saved){status.textContent='මුල් යුආපොදු 02 PDF ගොනුව තෝරන්න. තෝරාගත් පසු මෙම Browser එකේ සුරැකේ.';return;}
+ try{const b64=saved.split(',')[1];const raw=atob(b64);q03VoucherPdfBytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)q03VoucherPdfBytes[i]=raw.charCodeAt(i);renderVoucherPdf();}
+ catch(e){status.textContent='සුරැකි PDF ගොනුව කියවිය නොහැක. නැවත තෝරන්න.';}
+}
+async function renderVoucherPdf(){
+ const status=document.getElementById('voucherStatus'),page=document.getElementById('voucherPage'),canvas=document.getElementById('voucherCanvas');
+ if(!q03VoucherPdfBytes||!window.pdfjsLib||q03VoucherPdfLoading)return;
+ q03VoucherPdfLoading=true;status.textContent='මුල් පත්‍රිකාව සකස් කරමින්...';
+ try{
+  const pdf=await pdfjsLib.getDocument({data:q03VoucherPdfBytes}).promise;
+  const p=await pdf.getPage(1);const viewport=p.getViewport({scale:2.5});
+  canvas.width=viewport.width;canvas.height=viewport.height;
+  await p.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+  buildVoucherFields();page.hidden=false;status.textContent='මුල් PDF පත්‍රිකාව සූදානම්. තිත් ඉරි සහ වගුවේ කොටු මත ක්ලික් කර ටයිප් කරන්න.';
+ }catch(e){status.textContent='PDF එක විවෘත කළ නොහැක. මුල් PDF ගොනුව නැවත තෝරන්න.';}
+ finally{q03VoucherPdfLoading=false;}
+}
+function buildVoucherFields(){
+ const host=document.getElementById('voucherFields');if(!host||host.dataset.ready==='1')return;
+ host.dataset.ready='1';
+ const add=(x,y,w,h,placeholder='',cls='')=>{
+  const el=document.createElement('input');el.type='text';el.className='voucher-field '+cls;el.style.left=(x/1700*100)+'%';el.style.top=(y/2200*100)+'%';el.style.width=(w/1700*100)+'%';el.style.height=(h/2200*100)+'%';el.placeholder=placeholder;el.autocomplete='off';host.appendChild(el);return el;
+ };
+ // Voucher number/date and issued-by / issued-to / authority lines.
+ add(210,140,360,32,'');add(210,180,360,32,'');
+ add(710,140,360,32,'');add(710,180,360,32,'');add(1210,180,300,32,'');
+ add(165,230,260,30,'');add(950,230,290,30,'');add(170,264,760,28,'');
+ // Every cell in the printed item table is independently editable.
+ const xs=[76,136,250,552,620,750,811,864,917,986];
+ const y0=440, y1=872, rows=18, rh=(y1-y0)/rows;
+ for(let r=0;r<rows;r++)for(let c=0;c<xs.length-1;c++){
+  add(xs[c]+2,y0+r*rh+2,xs[c+1]-xs[c]-4,rh-4,'','cell');
+ }
+ // Three signature lines.
+ add(95,895,360,30,'','small');add(395,895,390,30,'','small');add(700,895,380,30,'','small');
+ // Consignor details.
+ for(let r=0;r<5;r++)add(210,1010+r*29,245,25,'','small');
+ // Approving officer details.
+ for(let r=0;r<5;r++)add(650,1010+r*29,250,25,'','small');
+ // Consignee details.
+ for(let r=0;r<5;r++)add(1110,1010+r*29,250,25,'','small');
+}
+
 function showPage(page){
  document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
  renderModule(page);
