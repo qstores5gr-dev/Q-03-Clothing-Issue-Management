@@ -376,6 +376,8 @@ function doGet(e) {
       result = { success: true, data: searchSoldiersByRegNo(params.q || "") };
     } else if (action === "availableClothingTypes") {
       result = { success: true, data: getAvailableClothingTypes() };
+    } else if (action === "bulkRequestHistory") {
+      result = { success: true, data: getBulkClothingRequestHistory() };
     } else if (action === "issueRequestHistory") {
       result = { success: true, data: getClothingIssueRequestHistory() };
     } else {
@@ -493,7 +495,9 @@ function doPost(e) {
   let result;
   try {
     if (!/^q03_[A-Za-z0-9_]+$/.test(token)) throw new Error("ආරක්ෂක ටෝකනය වලංගු නැත.");
-    if (String(params.action || "") === "submitClothingRequest") {
+    if (String(params.action || "") === "submitBulkClothingRequest") {
+      result = saveBulkClothingRequest_(params);
+    } else if (String(params.action || "") === "submitClothingRequest") {
       result = saveClothingIssueRequest_(params);
     } else if (String(params.action || "") === "updateSoldierRegister") {
       result = updateSoldierRegister_(params);
