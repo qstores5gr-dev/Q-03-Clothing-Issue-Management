@@ -301,6 +301,8 @@ function doGet(e) {
       result = { success: true, data: searchSoldiersByRegNo(params.q || "") };
     } else if (action === "clothingTypeOptions") {
       result = { success: true, data: getClothingTypeOptions() };
+    } else if (action === "bulkReceiptRequestOptions") {
+      result = { success: true, data: getBulkReceiptRequestOptions() };
     } else if (action === "requestedClothingTypeOptions") {
       result = { success: true, data: getRequestedClothingTypeOptions() };
     } else if (action === "availableClothingTypes") {
@@ -610,6 +612,27 @@ function getSoldierByRegNo(regNo) {
 }
 
 /** Return clothing types with positive available stock, calculated from stock movements. */
+/** Return each clothing line with its parent bulk requisition number and requested quantity for receipt entry. */
+function getBulkReceiptRequestOptions() {
+  const values = ensureBulkRequestSheet_().getDataRange().getValues();
+  if (values.length < 2) return [];
+  const headers = values[0].map(function(h) { return String(h).trim(); });
+  const col = headerMap_(headers);
+  const required = ["ඉල්ලුම් අංකය", "දිනය", "රෙදිපිළි වර්ගය", "ඉල්ලූ ප්‍රමාණය"];
+  required.forEach(function(h) { if (col[h] == null) throw new Error("තොග ඉල්ලීම් පත්‍රයේ '"+h+"' තීරුව හමු නොවීය."); });
+  return values.slice(1).filter(function(row) {
+    return String(row[col["ඉල්ලුම් අංකය"]] || "").trim() && String(row[col["රෙදිපිළි වර්ගය"]] || "").trim();
+  }).map(function(row) {
+    const date = row[col["දිනය"]];
+    return {
+      requestNo: String(row[col["ඉල්ලුම් අංකය"]]).trim(),
+      date: date instanceof Date ? Utilities.formatDate(date, Session.getScriptTimeZone(), "dd/MM/yyyy") : String(date || ""),
+      clothingType: String(row[col["රෙදිපිළි වර්ගය"]] || "").trim(),
+      requestedQty: Number(row[col["ඉල්ලූ ප්‍රමාණය"]]) || 0
+    };
+  }).reverse();
+}
+
 function getRequestedClothingTypeOptions() {
   ensureBulkRequestSheet_();
   const rows = getSheetRows("තොග රෙදිපිළි ඉල්ලුම්");
