@@ -547,6 +547,7 @@ function submitSelectedQmApprovals(){
  const next=()=>{
   if(index>=tasks.length){
    alert(success+' ක් QM විසින් අනුමත කර Computer Operator වෙත යැවුවා.'+(errors.length?'\\nසුරැකීමට නොහැකි වූ ඉල්ලීම්: '+errors.join('، '):''));
+   if(button){button.disabled=false;button.textContent='අනුමතයි';}
    loadQmQueue();return;
   }
   const item=tasks[index++];
