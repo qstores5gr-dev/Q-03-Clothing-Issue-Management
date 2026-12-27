@@ -244,7 +244,8 @@ function chooseSoldierSuggestion(index){
  document.getElementById('soldierSuggestions').hidden=true;
 }
 function issueItemRowHtml(n){
- const options='<option value="">ගබඩා තොගයෙන් තෝරන්න</option>'+q03AvailableClothing.map(item=>'<option value="'+escapeHtml(item.clothingType)+'">'+escapeHtml(item.clothingType)+' (ඉතිරි: '+item.availableQty+')</option>').join('');\n return '<div class="form-grid issue-item-row" style="margin:10px 0;padding:14px;border:1px solid #29435e;border-radius:12px">'+
+ const options='<option value="">ගබඩා තොගයෙන් තෝරන්න</option>'+q03AvailableClothing.map(item=>'<option value="'+escapeHtml(item.clothingType)+'">'+escapeHtml(item.clothingType)+' (ඉතිරි: '+item.availableQty+')</option>').join('');
+ return '<div class="form-grid issue-item-row" style="margin:10px 0;padding:14px;border:1px solid #29435e;border-radius:12px">'+
  '<div class="field"><label>රෙදිපිළි වර්ගය *</label><select name="clothingType[]" required>'+options+'</select></div>'+
  '<div class="field"><label>නිකුත් කිරීම *</label><input name="issueType[]" type="text" placeholder="නිකුත් කිරීමේ විස්තරය" required></div>'+
  '<div class="field"><label>ප්‍රමාණය *</label><input name="quantity[]" type="number" min="1" step="1" placeholder="ප්‍රමාණය" required></div>'+
@@ -254,7 +255,8 @@ function issueItemRowHtml(n){
 function addIssueItemRow(){
  const host=document.getElementById('issueItemRows');
  if(!host)return;
- host.insertAdjacentHTML('beforeend',issueItemRowHtml(host.querySelectorAll('.issue-item-row').length+1));\n loadAvailableClothingTypes();
+ host.insertAdjacentHTML('beforeend',issueItemRowHtml(host.querySelectorAll('.issue-item-row').length+1));
+ loadAvailableClothingTypes();
 }
 function tableCard(title,headers){
  return '<section class="module-card"><h3>'+title+'</h3><div class="search-row"><input type="search" placeholder="මෙහි සොයන්න..." oninput="filterTable(this)"></div><div class="table-wrap"><table class="data-table"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody><tr><td class="empty-row" colspan="'+headers.length+'">දත්ත Google Sheet සමඟ සම්බන්ධ කළ පසු මෙහි පෙන්වනු ඇත.</td></tr></tbody></table></div></section>';
