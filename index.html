@@ -71,6 +71,7 @@ main{padding:28px 34px 42px;min-width:0}.topbar{display:flex;justify-content:spa
 
 .role-shortcuts .role-no{display:none!important}
 
+.issue-item-row .field{align-self:end}.issue-item-row select,.issue-item-row input{min-height:50px}
 /* Internal module screens */
 .module-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:4px 0 22px}
 .module-head h2{font-size:27px;margin:0 0 5px;color:#fff}.module-head p{margin:0;color:#b9cce2;font-size:15px}
@@ -179,6 +180,19 @@ function opts(values){return values.map(v=>'<option>'+v+'</option>').join('');}
 function formCard(title,fields,submit='සුරකින්න'){
  return '<section class="module-card"><h3>'+title+'</h3><form class="module-form"><div class="form-grid">'+fields+'</div><div class="form-footer"><button class="action-btn" type="submit">'+submit+'</button></div></form></section>';
 }
+function issueItemRowHtml(n){
+ return '<div class="form-grid issue-item-row" style="margin:10px 0;padding:14px;border:1px solid #29435e;border-radius:12px">'+
+ '<div class="field"><label>රෙදිපිළි වර්ගය *</label><select name="clothingType[]" required><option value="">ගබඩා තොගයෙන් තෝරන්න</option></select></div>'+
+ '<div class="field"><label>නිකුත් කිරීම *</label><input name="issueType[]" type="text" placeholder="නිකුත් කිරීමේ විස්තරය" required></div>'+
+ '<div class="field"><label>ප්‍රමාණය *</label><input name="quantity[]" type="number" min="1" step="1" placeholder="ප්‍රමාණය" required></div>'+
+ (n>1?'<div class="field"><label>පේළිය</label><button type="button" class="action-btn secondary" onclick="this.closest(\'.issue-item-row\').remove()">− මෙම පේළිය ඉවත් කරන්න</button></div>':'')+
+ '</div>';
+}
+function addIssueItemRow(){
+ const host=document.getElementById('issueItemRows');
+ if(!host)return;
+ host.insertAdjacentHTML('beforeend',issueItemRowHtml(host.querySelectorAll('.issue-item-row').length+1));
+}
 function tableCard(title,headers){
  return '<section class="module-card"><h3>'+title+'</h3><div class="search-row"><input type="search" placeholder="මෙහි සොයන්න..." oninput="filterTable(this)"></div><div class="table-wrap"><table class="data-table"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody><tr><td class="empty-row" colspan="'+headers.length+'">දත්ත Google Sheet සමඟ සම්බන්ධ කළ පසු මෙහි පෙන්වනු ඇත.</td></tr></tbody></table></div></section>';
 }
@@ -220,9 +234,15 @@ function renderModule(page){
    formCard('රෙදිපිළි ලැබීමක් ඇතුළත් කරන්න',field('දිනය','date','date','',true)+field('ඉල්ලුම් අංකය','requestNo')+field('රෙදිපිළි වර්ගය','clothingType','text','',true)+field('ඉල්ලූ ප්‍රමාණය','orderedQty','number')+field('සැබෑවට ලැබුණු ප්‍රමාණය','receivedQty','number','',true)+field('සටහන්','notes','textarea'),'ලැබීම සුරකින්න')+
    tableCard('ලැබීම් ඉතිහාසය',['ලැබීම් අංකය','දිනය','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','ලැබුණු ප්‍රමාණය','තොගයට එක්කළ ප්‍රමාණය']);
  }else if(page==='issueRequests'){
-  html='<div class="module-note">සෙබළාගේ ලියාපදිංචි තොරතුරු සමඟ නිකුත් කළ යුතු රෙදිපිළි සහ ප්‍රමාණය ඇතුළත් කර RQ වෙත යවන්න. මෙය යැවීමෙන් හෝ RQ නිර්දේශයෙන් තොගය අඩු නොවේ.</div>'+
-   formCard('රෙදිපිළි නිකුත් කිරීම සඳහා විස්තර',field('රෙජි අංකය','regNo','text','',true)+field('නිලය','rank','text','',true)+field('නම','name','text','',true)+field('රෙදිපිළි වර්ගය','clothingType','text','',true)+field('නිකුත් කිරීම','issueType','text','',true)+field('ප්‍රමාණය','quantity','number','',true),'RQ වෙත යවන්න')+
-   tableCard('RQ වෙත යැවූ රෙදිපිළි නිකුත් කිරීම්',['දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','නිකුත් කිරීම','ප්‍රමාණය','තත්ත්වය']);
+  html='<div class="module-note">රෙජි අංකය ඇතුළත් කර Tab ඔබන්න. ලියාපදිංචි දත්ත සම්බන්ධ වූ විට නිලය සහ නම ස්වයංක්‍රීයව පිරේ. එක් සෙබළෙකුට රෙදිපිළි වර්ග කිහිපයක් එකම ඉල්ලීමකින් RQ වෙත යැවිය හැකියි. ඉල්ලීම යැවීමෙන් හෝ RQ නිර්දේශයෙන් තොගය අඩු නොවේ.</div>'+
+   '<section class="module-card"><h3>සෙබළාගේ විස්තර</h3><form id="multiIssueForm" class="module-form"><div class="form-grid">'+
+   field('රෙජි අංකය','regNo','text','',true)+
+   field('නිලය','rank','text','',true)+
+   field('නම','name','text','',true)+
+   '</div><div class="module-card" style="margin:18px 0 0;padding:16px;background:#0a1a2c"><h3 style="font-size:18px">නිකුත් කිරීමට ඉල්ලන රෙදිපිළි</h3><div id="issueItemRows">'+issueItemRowHtml(1)+'</div>'+
+   '<div class="form-footer" style="justify-content:flex-start"><button class="action-btn secondary" type="button" onclick="addIssueItemRow()">＋ තවත් රෙදිපිළි වර්ගයක් එකතු කරන්න</button></div></div>'+
+   '<div class="form-footer"><button class="action-btn" type="submit">RQ වෙත යවන්න</button></div></form></section>'+
+   tableCard('RQ වෙත යැවූ රෙදිපිළි නිකුත් කිරීම්',['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ග','ප්‍රමාණය','තත්ත්වය']);
  }else if(page==='issues'){
   html='<div class="module-note">භාරදීම සටහන් කළ විට පමණක් FIFO ක්‍රමයට පැරණිතම ලැබීම් කාණ්ඩයෙන් තොගය අඩු වේ. වෙනත් සෙබළෙකු භාරගන්නේ නම් සැබෑ භාරගත් පුද්ගලයා තෝරන්න.</div>'+
    formCard('සැබෑ භාරදීම සටහන් කරන්න',field('අනුමත ඉල්ලුම් අංකය','requestNo','text','',true)+field('නියමිත සෙබළාගේ රෙජි අංකය','intendedRegNo','text','',true)+field('රෙදිපිළි වර්ගය','clothingType','text','',true)+field('සැබෑවට භාරදුන් ප්‍රමාණය','issuedQty','number','',true)+field('භාරගත් පුද්ගලයාගේ රෙජි අංකය','collectorRegNo','text','',true)+field('භාරදීම සටහන් කළේ','issuedBy','text','',true)+field('සටහන්','notes','textarea'),'භාරදීම සුරකින්න')+
@@ -240,7 +260,15 @@ function renderModule(page){
    '<section class="module-card"><h3>QM අනුමත කළ රෙදිපිළි ඉල්ලීම්</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','අනුමත ප්‍රමාණය','WhatsApp','නිකුත් කිරීම'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody><tr><td class="empty-row" colspan="9">QM විසින් අනුමත කළ ඉල්ලීම් Google Sheet සමඟ සම්බන්ධ කළ පසු සියලුම අනුමත ඉල්ලීම් මෙහි වෙන වෙනම පෙන්වනු ඇත. එක් එක් පේළියේ WhatsApp සහ “නිකුත් කළෙමි” ක්‍රියාකාරකම් ලබාදේ.</td></tr></tbody></table></div></section>';
  }
  host.innerHTML=html;
- host.querySelectorAll('form.module-form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();alert('මෙම පෝරමයේ Google Sheet දත්ත සුරැකීම සම්බන්ධ කිරීම මීළඟ පියවරයි. තවම දත්ත සුරැකෙන්නේ නැහැ.');}));
+ host.querySelectorAll('form.module-form').forEach(f=>f.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(f.id==='multiIssueForm'){
+   const rows=[...f.querySelectorAll('.issue-item-row')];
+   if(!rows.length){alert('අවම වශයෙන් එක් රෙදිපිළි වර්ගයක් ඇතුළත් කරන්න.');return;}
+   for(const row of rows){if(!row.querySelector('[name="clothingType[]"]').value||!row.querySelector('[name="quantity[]"]').value||!row.querySelector('[name="issueType[]"]').value){alert('සියලු රෙදිපිළි පේළිවල විස්තර සම්පූර්ණ කරන්න.');return;}}
+   alert('බහු රෙදිපිළි ඉල්ලීම් පෝරමය සකස් කර ඇත. Google Sheet දත්ත සම්බන්ධ කිරීමෙන් පසු රෙජි අංක සෙවීම, තොග ලැයිස්තුව සහ RQ වෙත සුරැකීම සක්‍රීය වේ. තවම දත්ත සුරැකෙන්නේ නැහැ.');
+  }else alert('මෙම පෝරමයේ Google Sheet දත්ත සුරැකීම සම්බන්ධ කිරීම මීළඟ පියවරයි. තවම දත්ත සුරැකෙන්නේ නැහැ.');
+ }));
  document.getElementById('moduleTitle').textContent=titles[0];
  document.getElementById('moduleSubtitle').textContent=titles[1];
 }
