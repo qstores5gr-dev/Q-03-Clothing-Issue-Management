@@ -359,6 +359,41 @@ function headerMap_(headers) {
 }
 
 
+/**
+ * Read-only JSON/JSONP API for the GitHub Pages frontend.
+ * Deploy as a Web App with access configured according to the unit's
+ * approved office security policy. Do not expose write actions here.
+ */
+function doGet(e) {
+  const params = (e && e.parameter) || {};
+  const action = String(params.action || "");
+  const callback = String(params.callback || "");
+  let result;
+  try {
+    if (action === "searchSoldiers") {
+      result = { success: true, data: searchSoldiersByRegNo(params.q || "") };
+    } else if (action === "availableClothingTypes") {
+      result = { success: true, data: getAvailableClothingTypes() };
+    } else {
+      throw new Error("නොදන්නා API ක්‍රියාවකි.");
+    }
+  } catch (err) {
+    result = { success: false, error: String(err && err.message ? err.message : err) };
+  }
+
+  const json = JSON.stringify(result);
+  if (callback) {
+    if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(callback)) {
+      return ContentService.createTextOutput("Invalid callback")
+        .setMimeType(ContentService.MimeType.TEXT);
+    }
+    return ContentService.createTextOutput(callback + "(" + json + ");")
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(json)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
 /** Look up a soldier's registered rank and name by registration number. */
 function getSoldierByRegNo(regNo) {
   regNo = String(regNo || "").trim();
