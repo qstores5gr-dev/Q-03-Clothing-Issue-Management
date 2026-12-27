@@ -138,16 +138,16 @@ main{padding:28px 34px 42px;min-width:0}.topbar{display:flex;justify-content:spa
  <div class="grid">
   <section><div class="section-head"><h2>සමරි විස්තර</h2><span>සමස්ත පද්ධති තොරතුරු</span></div>
    <div class="cards">
-    <article class="card" style="--glow:#2786e8"><div class="cardtop"><div class="cardicon">♙</div><span class="ico">↗</span></div><div class="cardlabel">යුආඋ 01 පත්</div><div class="cardvalue">—</div><div class="cardhint">සෙබළුන්ගේ ලියාපදිංචි තොරතුරු</div></article>
-    <article class="card" style="--glow:#2dc4b5"><div class="cardtop"><div class="cardicon">▤</div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි I ලෙජරය</div><div class="cardvalue">—</div><div class="cardhint">ලැබීම් සහ නිකුත් කිරීම්</div></article>
-    <article class="card" style="--glow:#e5b84c"><div class="cardtop"><div class="cardicon">▧</div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි II ලෙජරය</div><div class="cardvalue">—</div><div class="cardhint">පාවිච්චියට නුසුදුසු රෙදිපිළි</div></article>
-    <article class="card" style="--glow:#9874e8"><div class="cardtop"><div class="cardicon">✧</div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි III ලෙජරය</div><div class="cardvalue">—</div><div class="cardhint">පදක්කම් සහ නිල ලාංඡන භාරගැනීම්</div></article>
+    <article class="card" style="--glow:#2786e8"><div class="cardtop"><div class="cardicon">♙</div><span class="ico">↗</span></div><div class="cardlabel">යුආඋ 01 පත්</div><div class="cardvalue" id="dashSoldierCount">—</div><div class="cardhint">සෙබළුන්ගේ ලියාපදිංචි තොරතුරු</div></article>
+    <article class="card" style="--glow:#2dc4b5"><div class="cardtop"><div class="cardicon">▤</div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි I ලෙජරය</div><div class="cardvalue" id="dashLedger1Count">—</div><div class="cardhint" id="dashLedger1Hint">ලැබීම් සහ නිකුත් කිරීම්</div></article>
+    <article class="card" style="--glow:#e5b84c"><div class="cardtop"><div class="cardicon">▧</div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි II ලෙජරය</div><div class="cardvalue" id="dashLedger2Count">—</div><div class="cardhint">පාවිච්චියට නුසුදුසු රෙදිපිළි</div></article>
+    <article class="card" style="--glow:#9874e8"><div class="cardtop"><div class="cardicon">✧</div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි III ලෙජරය</div><div class="cardvalue" id="dashLedger3Count">—</div><div class="cardhint">පදක්කම් සහ නිල ලාංඡන භාරගැනීම්</div></article>
    </div>
   </section>
-  <section class="panel chartpanel"><div class="section-head"><h2>රෙදිපිළි තොග සටහන</h2><span>තොග ව්‍යාප්තිය</span></div><div class="chartwrap"><div class="donut"><div class="donutcenter"><strong>—</strong><small>මුළු තොගය</small></div></div></div><div class="legend"><div><i class="dot" style="background:#2786e8"></i>නිල ඇඳුම්</div><div><i class="dot" style="background:#2dc4b5"></i>කමිස</div><div><i class="dot" style="background:#e5b84c"></i>කලිසම්</div><div><i class="dot" style="background:#9874e8"></i>මේස්</div><div><i class="dot" style="background:#e47783"></i>අනෙකුත්</div></div></section>
+  <section class="panel chartpanel"><div class="section-head"><h2>රෙදිපිළි තොග සටහන</h2><span>රෙදිපිළි වර්ග අනුව ඉතිරි තොගය</span></div><div class="chartwrap"><div class="donut" id="dashStockDonut"><div class="donutcenter"><strong id="dashTotalStock">—</strong><small>මුළු තොගය</small></div></div></div><div class="legend" id="dashStockLegend"><div>තොග දත්ත ලබාගනිමින්...</div></div></section>
  </div>
- <section class="lower"><div class="panel"><div><h3>පද්ධති තත්ත්වය</h3><p>සජීවී දත්ත සම්බන්ධතාව සහ පරිශීලක අවසර සැකසීම මීළඟ අදියරේදී එක් කෙරේ.</p></div><div class="mark">◈</div></div></section>
- <div class="notice">මෙය ආරම්භක UI නිදසුනකි — සත්‍ය දත්ත Database සම්බන්ධ කළ පසු පෙන්වනු ඇත.</div>
+ <section class="lower"><div class="panel"><div><h3>පද්ධති තත්ත්වය</h3><p id="dashSystemStatus">Google Sheet සම්බන්ධතාව පරීක්ෂා කරමින්...</p><small id="dashUpdatedAt" style="display:block;color:#9eb8d2;margin-top:7px"></small></div><div style="display:flex;align-items:center;gap:12px"><span id="dashConnectionDot" style="width:12px;height:12px;border-radius:50%;background:#e5b84c;box-shadow:0 0 12px #e5b84c"></span><button class="action-btn secondary" type="button" onclick="loadDashboardSummary()">↻ යාවත්කාලීන</button></div></div></section>
+ <div class="notice">Google Sheet හි සුරැකි දත්ත අනුව Dashboard තොරතුරු පෙන්වයි.</div>
  </div>
 
  <section id="moduleView" hidden>
@@ -589,12 +589,28 @@ function markIssueHandedOver(i){
  q03PostApi('completeClothingIssue',{requestNo:r.requestNo,clothingType:r.clothingType,issuedBy:officer},()=>{alert('සැබෑ භාරදීම සටහන් කළා. FIFO ක්‍රමයට තොගය අඩු කළා.');loadApprovedIssueReports();},e=>alert(e.message));
 }
 
+function loadDashboardSummary(){
+ const status=document.getElementById('dashSystemStatus');if(!status)return;
+ status.textContent='Google Sheet වෙතින් සජීවී දත්ත ලබාගනිමින්...';
+ q03CallApi('dashboardSummary',{},data=>{
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=Number(value||0).toLocaleString('en-US');};
+  set('dashSoldierCount',data.soldierCount);set('dashLedger1Count',data.ledger1Count);set('dashLedger2Count',data.ledger2Count);set('dashLedger3Count',data.ledger3Count);set('dashTotalStock',data.totalStock);
+  const hint=document.getElementById('dashLedger1Hint');if(hint)hint.textContent='ලැබීම් '+(data.receiptCount||0)+' • නිකුත් කිරීම් '+(data.issueCount||0);
+  const colors=['#2786e8','#2dc4b5','#e5b84c','#9874e8','#e47783','#55a6a0','#d28a48','#7893bd'],items=(data.stock||[]).filter(x=>Number(x.balance)>0),total=items.reduce((sum,x)=>sum+Number(x.balance||0),0);
+  const donut=document.getElementById('dashStockDonut'),legend=document.getElementById('dashStockLegend');
+  if(donut){let cursor=0;const parts=items.map((x,i)=>{const begin=cursor;cursor+=total?Number(x.balance)/total*100:0;return colors[i%colors.length]+' '+begin.toFixed(2)+'% '+cursor.toFixed(2)+'%';});donut.style.background=items.length?'conic-gradient('+parts.join(',')+')':'conic-gradient(#31445a 0 100%)';}
+  if(legend)legend.innerHTML=items.length?items.map((x,i)=>'<div><i class="dot" style="background:'+colors[i%colors.length]+'"></i>'+escapeHtml(x.clothingType)+' — '+Number(x.balance).toLocaleString('en-US')+'</div>').join(''):'<div>දැනට ධන තොගයක් නොමැත.</div>';
+  status.textContent='Google Sheet සම්බන්ධතාව සාර්ථකයි. සජීවී දත්ත යාවත්කාලීනයි.';
+  const dot=document.getElementById('dashConnectionDot');if(dot){dot.style.background='#36bd88';dot.style.boxShadow='0 0 12px #36bd88';}
+  const updated=document.getElementById('dashUpdatedAt');if(updated)updated.textContent='අවසන් යාවත්කාලීනය: '+(data.updatedAt||'');
+ },error=>{status.textContent='Google Sheet සම්බන්ධතාව අසාර්ථකයි: '+error.message;const dot=document.getElementById('dashConnectionDot');if(dot){dot.style.background='#e16b72';dot.style.boxShadow='0 0 12px #e16b72';}const legend=document.getElementById('dashStockLegend');if(legend)legend.textContent='තොග දත්ත ලබාගත නොහැක.';});
+}
 function renderModule(page){
  const host=document.getElementById('moduleContent');
  const titles=moduleTitles[page]||moduleTitles.operator;
  let html='';
  if(page==='dashboard'){
-  document.getElementById('dashboardView').hidden=false;document.getElementById('moduleView').hidden=true;return;
+  document.getElementById('dashboardView').hidden=false;document.getElementById('moduleView').hidden=true;loadDashboardSummary();return;
  }
  document.getElementById('dashboardView').hidden=true;document.getElementById('moduleView').hidden=false;
  if(page==='qm'){
@@ -824,6 +840,7 @@ function showPage(page){
  document.getElementById('moduleView').scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+loadDashboardSummary();
 
 
 const logoInput=document.getElementById('logoUpload');
