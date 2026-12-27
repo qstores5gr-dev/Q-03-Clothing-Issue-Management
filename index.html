@@ -326,7 +326,7 @@ function bulkItemRowHtml(n){
  return '<div class="form-grid bulk-item-row" style="margin:8px 0;padding:12px;border:1px solid #29435e;border-radius:10px;grid-template-columns:minmax(0,2fr) minmax(120px,1fr) auto">'+
  '<div class="field"><label>රෙදිපිළි වර්ගය '+no+(n===1?' *':'')+'</label><input name="bulkClothingType[]" type="text" placeholder="රෙදිපිළි වර්ගය" '+(n===1?'required':'')+'></div>'+
  '<div class="field"><label>ප්‍රමාණය '+no+(n===1?' *':'')+'</label><input name="bulkQuantity[]" type="number" min="1" step="1" placeholder="ප්‍රමාණය" '+(n===1?'required':'')+'></div>'+
- (n>1?'<div class="field"><label> </label><button type="button" class="action-btn secondary" onclick="this.closest(\\'.bulk-item-row\\').remove()">− ඉවත් කරන්න</button></div>':'')+
+ (n>1?'<div class="field"><label> </label><button type="button" class="action-btn secondary" onclick="this.closest(\'.bulk-item-row\').remove()">− ඉවත් කරන්න</button></div>':'')+
  '</div>';
 }
 function addBulkItemRow(){const host=document.getElementById('bulkItemRows');if(host)host.insertAdjacentHTML('beforeend',bulkItemRowHtml(host.querySelectorAll('.bulk-item-row').length+1));}
@@ -506,7 +506,7 @@ function renderModule(page){
    const items=[];for(const row of f.querySelectorAll('.bulk-item-row')){const type=row.querySelector('[name="bulkClothingType[]"]').value.trim();const rawQty=row.querySelector('[name="bulkQuantity[]"]').value;const qty=Number(rawQty);if(!type&&!rawQty)continue;if(!type||!Number.isInteger(qty)||qty<1){alert('සෑම රෙදිපිළි පේළියකටම වර්ගය සහ නිවැරදි ප්‍රමාණය ඇතුළත් කරන්න.');return;}items.push({clothingType:type,quantity:qty});}
    if(!items.length){alert('අවම වශයෙන් එක් රෙදිපිළි වර්ගයක් සහ ප්‍රමාණයක් ඇතුළත් කරන්න.');return;}
    const submit=f.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Google Sheet වෙත සුරකිමින්...';
-   q03PostApi('submitBulkClothingRequest',{date:f.querySelector('[name="date"]').value,location:f.querySelector('[name="location"]').value.trim(),notes:f.querySelector('[name="notes"]').value,items:JSON.stringify(items)},function(result){alert('තොග ඉල්ලීම Google Sheet එකේ සුරැකුණා. ඉල්ලුම් අංකය: '+result.requestNo);renderModule('requests');},function(error){submit.disabled=false;submit.textContent='RQ වෙත තොග ඉල්ලීම යවන්න';alert('ඉල්ලීම සුරැකීමට නොහැකි විය: '+error.message);});
+   q03PostApi('submitBulkClothingRequest',{date:f.querySelector('[name="date"]').value,location:f.querySelector('[name="location"]').value.trim(),notes:'',items:JSON.stringify(items)},function(result){alert('තොග ඉල්ලීම Google Sheet එකේ සුරැකුණා. ඉල්ලුම් අංකය: '+result.requestNo);renderModule('requests');},function(error){submit.disabled=false;submit.textContent='RQ වෙත තොග ඉල්ලීම යවන්න';alert('ඉල්ලීම සුරැකීමට නොහැකි විය: '+error.message);});
   }else if(f.id==='multiIssueForm'){
    const rows=[...f.querySelectorAll('.issue-item-row')];
    if(!rows.length){alert('අවම වශයෙන් එක් රෙදිපිළි වර්ගයක් ඇතුළත් කරන්න.');return;}
