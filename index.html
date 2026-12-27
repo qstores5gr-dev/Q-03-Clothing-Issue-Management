@@ -575,7 +575,7 @@ function loadApprovedIssueReports(){
   if(!rows.length){b.innerHTML='<tr><td class="empty-row" colspan="9">QM අනුමත කළ, තවම භාර නොදුන් ඉල්ලීම් නැත.</td></tr>';return;}
   window.q03ApprovedRows=rows;
   b.innerHTML=rows.map((r,i)=>{
-   const msg='LOGISTIC SECTION – 5 GR\nසෙබළා: '+r.rank+' '+r.name+'\nරෙජි අංකය: '+r.regNo+'\nරෙදිපිළි: '+r.clothingType+'\nඅනුමත ප්‍රමාණය: '+r.approvedQty+'\nඉල්ලුම් අංකය: '+r.requestNo;
+   const msg='ආයුබෝවන්,\n\nLogistics Section - 5GR\n\nඔබ වෙත Logistics Section - 5GR වෙතින් පහත සඳහන් රෙදිපිළි නිකුත් කරනු ලබයි.\n\nරෙදිපිළි වර්ගය: '+r.clothingType+'\n\nරෙදිපිළි ප්‍රමාණය: '+r.approvedQty+'\n\nඋපකරණ ගබඩාව වෙතින් ලබාගන්න.';
    const phone=String(r.whatsapp||'').replace(/[^0-9]/g,'');
    const wa=phone?'<a class="action-btn secondary" target="_blank" rel="noopener" href="https://wa.me/'+phone+'?text='+encodeURIComponent(msg)+'">WhatsApp</a>':'අංකයක් නැත';
    return '<tr><td>'+escapeHtml(r.requestNo)+'</td><td>'+escapeHtml(r.date)+'</td><td>'+escapeHtml(r.regNo)+'</td><td>'+escapeHtml(r.rank)+'</td><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.clothingType)+'</td><td>'+escapeHtml(r.approvedQty)+'</td><td>'+wa+'</td><td><button class="action-btn" type="button" onclick="markIssueHandedOver('+i+')">නිකුත් කළෙමි</button></td></tr>';
