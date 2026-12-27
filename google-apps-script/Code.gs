@@ -611,6 +611,7 @@ function getSoldierByRegNo(regNo) {
 
 /** Return clothing types with positive available stock, calculated from stock movements. */
 function getRequestedClothingTypeOptions() {
+  ensureBulkRequestSheet_();
   const rows = getSheetRows("තොග රෙදිපිළි ඉල්ලුම්");
   const seen = {};
   const result = [];
