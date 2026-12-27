@@ -374,6 +374,8 @@ function doGet(e) {
       result = { success: true, data: searchSoldiersByRegNo(params.q || "") };
     } else if (action === "availableClothingTypes") {
       result = { success: true, data: getAvailableClothingTypes() };
+    } else if (action === "issueRequestHistory") {
+      result = { success: true, data: getClothingIssueRequestHistory() };
     } else {
       throw new Error("නොදන්නා API ක්‍රියාවකි.");
     }
@@ -392,6 +394,76 @@ function doGet(e) {
   }
   return ContentService.createTextOutput(json)
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Save a multi-item clothing issue request and forward it to RQ.
+ * Each requested clothing type is stored as a separate row sharing one request number.
+ */
+function saveClothingIssueRequest_(params) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const regNo = String(params.regNo || "").trim();
+    const rank = String(params.rank || "").trim();
+    const name = String(params.name || "").trim();
+    if (!regNo || !rank || !name) throw new Error("සෙබළාගේ රෙජි අංකය, නිලය සහ නම අවශ්‍යයි.");
+    let items;
+    try { items = JSON.parse(String(params.items || "[]")); }
+    catch (err) { throw new Error("රෙදිපිළි ලැයිස්තුව කියවිය නොහැක."); }
+    if (!Array.isArray(items) || items.length < 1 || items.length > 30) throw new Error("එක් ඉල්ලීමකට රෙදිපිළි වර්ග 1 සිට 30 දක්වා ඇතුළත් කළ හැකියි.");
+    const soldier = getSoldierByRegNo(regNo);
+    if (!soldier) throw new Error("මෙම රෙජි අංකය යුආඋ 01 පත් ලියාපදිංචියේ හමු නොවීය.");
+    if (String(soldier.rank || "").trim() !== rank || String(soldier.name || "").trim() !== name) throw new Error("සෙබළාගේ විස්තර ලියාපදිංචි දත්ත සමඟ නොගැළපේ. නැවත සෙබළා තෝරන්න.");
+    const available = getAvailableClothingTypes();
+    const availableMap = {};
+    available.forEach(function(item) { availableMap[item.clothingType] = item.availableQty; });
+    const cleanItems = items.map(function(item) {
+      const type = String(item.clothingType || "").trim();
+      const issueType = String(item.issueType || "").trim();
+      const qty = Number(item.quantity);
+      if (!type || !issueType || !Number.isInteger(qty) || qty < 1) throw new Error("සෑම රෙදිපිළි පේළියකම වර්ගය, නිකුත් කිරීමේ විස්තරය සහ නිවැරදි ප්‍රමාණය අවශ්‍යයි.");
+      if (!Object.prototype.hasOwnProperty.call(availableMap, type)) throw new Error("තොගයේ දැනට නොමැති රෙදිපිළි වර්ගයක් තෝරා ඇත: " + type);
+      return { clothingType: type, issueType: issueType, quantity: qty };
+    });
+    const ss = getDatabase_();
+    const sheet = ss.getSheetByName("රෙදිපිළි ඉල්ලුම්");
+    const now = new Date();
+    const requestNo = "REQ-" + Utilities.formatDate(now, Session.getScriptTimeZone(), "yyyyMMdd-HHmmss") + "-" + Utilities.getUuid().substring(0, 4).toUpperCase();
+    const soldierRow = getSheetRows("යුආඋ 01 පත්").find(function(row) { return String(row["රෙජි අංකය"] || "").trim() === regNo; }) || {};
+    const servicePlace = String(soldierRow["සේවය කරන ස්ථානය"] || "");
+    const records = cleanItems.map(function(item) {
+      return [requestNo, now, regNo, rank, name, servicePlace, item.clothingType, item.quantity,
+        "RQ වෙත යවා ඇත", "", "QM අනුමැතිය බලාපොරොත්තුවෙන්", "", "නැත", "නැත", "නැත", "නිකුත් කිරීම: " + item.issueType];
+    });
+    sheet.getRange(sheet.getLastRow() + 1, 1, records.length, records[0].length).setValues(records);
+    SpreadsheetApp.flush();
+    return { success: true, requestNo: requestNo, itemCount: records.length };
+  } finally { lock.releaseLock(); }
+}
+
+function getClothingIssueRequestHistory() {
+  return getSheetRows("රෙදිපිළි ඉල්ලුම්").slice(-200).reverse().map(function(row) {
+    const date = row["දිනය"] instanceof Date ? Utilities.formatDate(row["දිනය"], Session.getScriptTimeZone(), "dd/MM/yyyy") : String(row["දිනය"] || "");
+    return { requestNo: row["ඉල්ලුම් අංකය"] || "", date: date, regNo: row["රෙජි අංකය"] || "", rank: row["නිලය"] || "",
+      name: row["නම"] || "", clothingType: row["රෙදිපිළි වර්ගය"] || "", quantity: row["ඉල්ලුම් කළ ප්‍රමාණය"] || "", status: row["RQ නිර්දේශ තත්ත්වය"] || "" };
+  });
+}
+
+function doPost(e) {
+  const params = (e && e.parameter) || {};
+  const token = String(params.token || "");
+  let result;
+  try {
+    if (!/^q03_[A-Za-z0-9_]+$/.test(token)) throw new Error("ආරක්ෂක ටෝකනය වලංගු නැත.");
+    if (String(params.action || "") === "submitClothingRequest") result = saveClothingIssueRequest_(params);
+    else throw new Error("නොදන්නා දත්ත සුරැකීමේ ක්‍රියාවකි.");
+  } catch (err) {
+    result = { success: false, error: String(err && err.message ? err.message : err) };
+  }
+  const payload = JSON.stringify({ token: token, result: result }).replace(/</g, "\\u003c");
+  return HtmlService.createHtmlOutput('<!doctype html><html><body><script>window.parent.postMessage(' + payload + ', "*");</script></body></html>')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 /** Look up a soldier's registered rank and name by registration number. */
