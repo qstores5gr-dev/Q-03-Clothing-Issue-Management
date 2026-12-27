@@ -299,6 +299,8 @@ function doGet(e) {
       result = { success: true, data: getSoldierRegister() };
     } else if (action === "searchSoldiers") {
       result = { success: true, data: searchSoldiersByRegNo(params.q || "") };
+    } else if (action === "clothingTypeOptions") {
+      result = { success: true, data: getClothingTypeOptions() };
     } else if (action === "availableClothingTypes") {
       result = { success: true, data: getAvailableClothingTypes() };
     } else if (action === "bulkRequestHistory") {
@@ -606,6 +608,18 @@ function getSoldierByRegNo(regNo) {
 }
 
 /** Return clothing types with positive available stock, calculated from stock movements. */
+function getClothingTypeOptions() {
+  const rows=getSheetRows("රෙදිපිළි වර්ග");
+  const seen={},result=[];
+  rows.forEach(function(row){
+    const type=String(row["රෙදිපිළි වර්ගය"]||"").trim();
+    const active=String(row["සක්‍රීයද"]==null?"ඔව්":row["සක්‍රීයද"]).trim().toLowerCase();
+    if(!type||seen[type]||["නැත","no","false","අක්‍රීය","inactive"].indexOf(active)>=0)return;
+    seen[type]=true;result.push({clothingType:type});
+  });
+  return result.sort(function(a,b){return a.clothingType.localeCompare(b.clothingType,"si");});
+}
+
 function getAvailableClothingTypes() {
   const rows = getSheetRows("තොග චලනයන්");
   const totals = {};
