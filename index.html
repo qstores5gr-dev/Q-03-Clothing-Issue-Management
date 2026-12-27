@@ -330,14 +330,34 @@ function bulkItemRowHtml(n){
  '</div>';
 }
 function addBulkItemRow(){const host=document.getElementById('bulkItemRows');if(host)host.insertAdjacentHTML('beforeend',bulkItemRowHtml(host.querySelectorAll('.bulk-item-row').length+1));}
+let q03ReceiptRequestLines=[];
 function loadReceiptClothingTypes(){
- const select=document.getElementById('receiptClothingType');if(!select)return;
- select.innerHTML='<option value="">ඉල්ලුම් කළ රෙදිපිළි වර්ග ලබාගනිමින්...</option>';
- q03CallApi('requestedClothingTypeOptions',{},function(rows){
-  const options=(rows||[]).map(x=>'<option value="'+escapeHtml(x.clothingType)+'">'+escapeHtml(x.clothingType)+'</option>').join('');
-  select.innerHTML='<option value="">ඉල්ලුම් කළ රෙදිපිළි වර්ගයක් තෝරන්න</option>'+options;
-  if(!rows||!rows.length)select.innerHTML='<option value="">තවම ඉල්ලුම් කළ රෙදිපිළි වර්ග නොමැත</option>';
- },function(e){select.innerHTML='<option value="">ඉල්ලීම් ලැයිස්තුව ලබාගත නොහැක</option>';alert('ඉල්ලුම් කළ රෙදිපිළි වර්ග ලබාගැනීමට නොහැකි විය: '+e.message);});
+ const requestSelect=document.getElementById('receiptRequestNo');
+ const typeSelect=document.getElementById('receiptClothingType');
+ const qtyInput=document.getElementById('receiptOrderedQty');
+ if(!requestSelect||!typeSelect||!qtyInput)return;
+ requestSelect.innerHTML='<option value="">ඉල්ලීම් ලැයිස්තුව ලබාගනිමින්...</option>';
+ typeSelect.innerHTML='<option value="">පළමුව ඉල්ලුම් අංකය තෝරන්න</option>';
+ typeSelect.disabled=true;qtyInput.value='';
+ q03CallApi('bulkReceiptRequestOptions',{},function(rows){
+  q03ReceiptRequestLines=rows||[];
+  const unique={};
+  q03ReceiptRequestLines.forEach(x=>{if(x.requestNo&&!unique[x.requestNo])unique[x.requestNo]=x.date||'';});
+  const options=Object.keys(unique).map(no=>'<option value="'+escapeHtml(no)+'">'+escapeHtml(no)+(unique[no]?' – '+escapeHtml(unique[no]):'')+'</option>').join('');
+  requestSelect.innerHTML='<option value="">ඉල්ලුම් අංකයක් තෝරන්න</option>'+options;
+  if(!options)requestSelect.innerHTML='<option value="">තවම තොග ඉල්ලීම් නොමැත</option>';
+  requestSelect.onchange=function(){
+   const selected=this.value;
+   const types=q03ReceiptRequestLines.filter(x=>x.requestNo===selected);
+   typeSelect.innerHTML='<option value="">රෙදිපිළි වර්ගයක් තෝරන්න</option>'+types.map(x=>'<option value="'+escapeHtml(x.clothingType)+'">'+escapeHtml(x.clothingType)+'</option>').join('');
+   typeSelect.disabled=!selected||!types.length;
+   qtyInput.value='';
+  };
+  typeSelect.onchange=function(){
+   const match=q03ReceiptRequestLines.find(x=>x.requestNo===requestSelect.value&&x.clothingType===this.value);
+   qtyInput.value=match?match.requestedQty:'';
+  };
+ },function(e){requestSelect.innerHTML='<option value="">ඉල්ලීම් ලැයිස්තුව ලබාගත නොහැක</option>';alert('ඉල්ලීම් ලැයිස්තුව ලබාගැනීමට නොහැකි විය: '+e.message);});
 }
 
 function loadBulkRequestHistory(){const body=document.getElementById('bulkRequestHistory');if(!body)return;q03CallApi('bulkRequestHistory',{},function(rows){if(!rows.length){body.innerHTML='<tr><td class="empty-row" colspan="5">තවම තොග ඉල්ලීම් නැත.</td></tr>';return;}body.innerHTML=rows.map(r=>'<tr><td>'+escapeHtml(r.requestNo)+'</td><td>'+escapeHtml(r.date)+'</td><td>'+escapeHtml(r.location)+'</td><td>'+escapeHtml(r.items)+'</td><td>'+escapeHtml(r.status)+'</td></tr>').join('');},function(e){body.innerHTML='<tr><td class="empty-row" colspan="5">'+escapeHtml(e.message)+'</td></tr>';});}
@@ -524,7 +544,7 @@ function renderModule(page){
   html='<div class="module-note">මෙය ඒකකය සඳහා තොග වශයෙන් කරන ඉල්ලීමකි. සෙබළුන්ගේ රෙජි අංක හෝ පුද්ගලික විස්තර ඇතුළත් නොකරන්න. අවශ්‍ය රෙදිපිළි වර්ග සහ ප්‍රමාණ පේළි ලෙස එක් කර සටහන් කරන්න.</div>'+formCard('නව තොග රෙදිපිළි ඉල්ලීම',bulkFields,'තොග ඉල්ලීම සටහන් කරන්න')+'<section class="module-card"><h3>තොග ඉල්ලීම් ඉතිහාසය</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>ඉල්ලුම් අංකය</th><th>දිනය</th><th>ඉල්ලුම් කරන ස්ථානය</th><th>රෙදිපිළි වර්ග සහ ප්‍රමාණ</th><th>තත්ත්වය</th></tr></thead><tbody id="bulkRequestHistory"><tr><td class="empty-row" colspan="5">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
  }else if(page==='receipts'){
   html='<div class="module-note">සැබෑවට ලැබුණු සම්පූර්ණ ප්‍රමාණය ලැබීම් කාණ්ඩයක් ලෙස තොගයට එක්වේ. ඉල්ලූ ප්‍රමාණය සහ ලැබුණු ප්‍රමාණය වෙන වෙනම සටහන් වේ.</div>'+
-   formCard('රෙදිපිළි ලැබීමක් ඇතුළත් කරන්න',field('දිනය','date','date','',true)+field('ඉල්ලුම් අංකය','requestNo')+'<div class="field"><label>රෙදිපිළි වර්ගය *</label><select name="clothingType" id="receiptClothingType" required><option value="">රෙදිපිළි වර්ගයක් තෝරන්න</option></select></div>'+field('ඉල්ලූ ප්‍රමාණය','orderedQty','number')+field('සැබෑවට ලැබුණු ප්‍රමාණය','receivedQty','number','',true)+field('සටහන්','notes','textarea'),'ලැබීම සුරකින්න')+
+   formCard('රෙදිපිළි ලැබීමක් ඇතුළත් කරන්න',field('දිනය','date','date','',true)+'<div class="field"><label>ඉල්ලුම් අංකය</label><select name="requestNo" id="receiptRequestNo" required><option value="">ඉල්ලුම් අංකයක් තෝරන්න</option></select></div><div class="field"><label>රෙදිපිළි වර්ගය *</label><select name="clothingType" id="receiptClothingType" required disabled><option value="">පළමුව ඉල්ලුම් අංකය තෝරන්න</option></select></div>'+ '<div class="field"><label>ඉල්ලූ ප්‍රමාණය</label><input name="orderedQty" id="receiptOrderedQty" type="number" readonly placeholder="ස්වයංක්‍රීයව පිරේ"></div>'+field('සැබෑවට ලැබුණු ප්‍රමාණය','receivedQty','number','',true)+field('සටහන්','notes','textarea'),'ලැබීම සුරකින්න')+
    tableCard('ලැබීම් ඉතිහාසය',['ලැබීම් අංකය','දිනය','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','ලැබුණු ප්‍රමාණය','තොගයට එක්කළ ප්‍රමාණය']);
  }else if(page==='issueRequests'){
   html='<div class="module-note">රෙජි අංකය ඇතුළත් කර Tab ඔබන්න. ලියාපදිංචි දත්ත සම්බන්ධ වූ විට නිලය සහ නම ස්වයංක්‍රීයව පිරේ. එක් සෙබළෙකුට රෙදිපිළි වර්ග කිහිපයක් එකම ඉල්ලීමකින් RQ වෙත යැවිය හැකියි. ඉල්ලීම යැවීමෙන් හෝ RQ නිර්දේශයෙන් තොගය අඩු නොවේ.</div>'+
