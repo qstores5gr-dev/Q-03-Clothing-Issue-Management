@@ -203,6 +203,52 @@ function q03CallApi(action, params, onSuccess, onError){
  script.src=Q03_APPS_SCRIPT_URL+'?'+query.toString();
  document.head.appendChild(script);
 }
+function q03PostApi(action, params, onSuccess, onError){
+ if(!Q03_APPS_SCRIPT_URL || Q03_APPS_SCRIPT_URL.indexOf('PASTE_')===0){
+  if(onError)onError(new Error('Apps Script Web App URL එක තවම ඇතුළත් කර නැත.'));
+  return;
+ }
+ const token='q03_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2);
+ const frameName='q03_post_frame_'+token;
+ const iframe=document.createElement('iframe');
+ iframe.name=frameName;
+ iframe.hidden=true;
+ const form=document.createElement('form');
+ form.method='POST';
+ form.action=Q03_APPS_SCRIPT_URL;
+ form.target=frameName;
+ form.style.display='none';
+ const values=Object.assign({},params||{},{action:action,token:token});
+ Object.keys(values).forEach(key=>{
+  const input=document.createElement('input');
+  input.type='hidden';
+  input.name=key;
+  input.value=String(values[key]==null?'':values[key]);
+  form.appendChild(input);
+ });
+ let finished=false;
+ const cleanup=()=>{
+  window.removeEventListener('message',receive);
+  if(form.parentNode)form.parentNode.removeChild(form);
+  if(iframe.parentNode)iframe.parentNode.removeChild(iframe);
+ };
+ const timer=setTimeout(()=>{
+  if(finished)return;
+  finished=true;cleanup();
+  if(onError)onError(new Error('Google Sheet වෙතින් POST ප්‍රතිචාරයක් ලැබුණේ නැත. Deployment අවසර පරීක්ෂා කරන්න.'));
+ },25000);
+ const receive=event=>{
+  const data=event.data;
+  if(!data||data.token!==token||!data.result)return;
+  finished=true;clearTimeout(timer);cleanup();
+  if(data.result.success){if(onSuccess)onSuccess(data.result.data||{});}
+  else if(onError)onError(new Error(data.result.error||'යාවත්කාලීන කිරීම අසාර්ථකයි.'));
+ };
+ window.addEventListener('message',receive);
+ document.body.appendChild(iframe);
+ document.body.appendChild(form);
+ form.submit();
+}
 function loadAvailableClothingTypes(){
  q03CallApi('availableClothingTypes',{},function(items){
   q03AvailableClothing=items||[];
@@ -357,7 +403,7 @@ function saveSoldierRegisterRow(index){
  const formHeld=document.getElementById('soldierHeld_'+index).value;
  const buttons=document.querySelectorAll('#soldierRegisterBody tr')[index]?.querySelectorAll('button');
  if(buttons)buttons.forEach(b=>b.disabled=true);
- q03CallApi('updateSoldierRegister',{
+ q03PostApi('updateSoldierRegister',{
   regNo:soldier.regNo,servicePlace:servicePlace,serviceStatus:serviceStatus,formHeld:formHeld
  },function(){
   alert('සෙබළාගේ තොරතුරු Google Sheet එකේ සාර්ථකව යාවත්කාලීන කළා.');
