@@ -291,6 +291,83 @@ function filterTable(input){
  const q=input.value.toLowerCase();
  [...table.rows].forEach(row=>row.hidden=!row.innerText.toLowerCase().includes(q));
 }
+let q03SoldierRegister=[];
+let q03EditingSoldierIndex=-1;
+
+function loadSoldierRegister(){
+ const body=document.getElementById('soldierRegisterBody');
+ if(!body)return;
+ body.innerHTML='<tr><td class="empty-row" colspan="8">Google Sheet වෙතින් දත්ත ලබාගනිමින්...</td></tr>';
+ q03CallApi('getSoldierRegister',{},function(rows){
+  q03SoldierRegister=rows||[];
+  q03EditingSoldierIndex=-1;
+  renderSoldierRegister();
+ },function(error){
+  body.innerHTML='<tr><td class="empty-row" colspan="8">'+escapeHtml(error.message)+'</td></tr>';
+  const count=document.getElementById('soldierRegisterCount');
+  if(count)count.textContent='දත්ත ලබාගැනීම අසාර්ථකයි';
+ });
+}
+
+function filterSoldierRegister(query){
+ const q=String(query||'').trim().toLowerCase();
+ document.querySelectorAll('#soldierRegisterBody tr[data-search]').forEach(row=>{
+  row.hidden=row.dataset.search.indexOf(q)===-1;
+ });
+}
+
+function renderSoldierRegister(){
+ const body=document.getElementById('soldierRegisterBody');
+ if(!body)return;
+ const count=document.getElementById('soldierRegisterCount');
+ const heldCount=q03SoldierRegister.filter(s=>String(s.formHeld||'').trim()==='ඇත').length;
+ if(count)count.textContent='ලියාපදිංචි සෙබළුන්: '+q03SoldierRegister.length+' | ඒකකය තුළ ඇති පත්: '+heldCount;
+ if(!q03SoldierRegister.length){
+  body.innerHTML='<tr><td class="empty-row" colspan="8">Google Sheet එකේ ලියාපදිංචි සෙබළුන්ගේ දත්ත හමු නොවීය.</td></tr>';
+  return;
+ }
+ const placeOptions=['ඒකකය තුළ','අරෙසේ','තාවකාලික යාකිරීම්'];
+ const statusOptions=['සක්‍රීය සේවය','විශ්‍රාම','වැරසසේමු'];
+ const heldOptions=['ඇත','නැත'];
+ body.innerHTML=q03SoldierRegister.map((s,i)=>{
+  const editing=q03EditingSoldierIndex===i;
+  const search=[s.regNo,s.rank,s.name,s.whatsapp,s.servicePlace,s.serviceStatus,s.formHeld].join(' ').toLowerCase();
+  const place=editing?'<select id="soldierPlace_'+i+'">'+placeOptions.map(v=>'<option '+(s.servicePlace===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':escapeHtml(s.servicePlace||'—');
+  const status=editing?'<select id="soldierStatus_'+i+'">'+statusOptions.map(v=>'<option '+(s.serviceStatus===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':escapeHtml(s.serviceStatus||'—');
+  const held=editing?'<select id="soldierHeld_'+i+'">'+heldOptions.map(v=>'<option '+(s.formHeld===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':escapeHtml(s.formHeld||'—');
+  const action=editing?'<button class="action-btn" type="button" onclick="saveSoldierRegisterRow('+i+')">සුරකින්න</button> <button class="action-btn secondary" type="button" onclick="cancelSoldierRegisterEdit()">අවලංගු</button>':'<button class="action-btn secondary" type="button" onclick="editSoldierRegisterRow('+i+')">✎ වෙනස් කරන්න</button>';
+  return '<tr data-search="'+escapeHtml(search)+'"><td>'+escapeHtml(s.regNo)+'</td><td>'+escapeHtml(s.rank)+'</td><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.whatsapp)+'</td><td>'+place+'</td><td>'+status+'</td><td>'+held+'</td><td>'+action+'</td></tr>';
+ }).join('');
+ filterSoldierRegister(document.getElementById('soldierRegisterSearch')?.value||'');
+}
+
+function editSoldierRegisterRow(index){
+ q03EditingSoldierIndex=index;
+ renderSoldierRegister();
+}
+function cancelSoldierRegisterEdit(){
+ q03EditingSoldierIndex=-1;
+ renderSoldierRegister();
+}
+function saveSoldierRegisterRow(index){
+ const soldier=q03SoldierRegister[index];
+ if(!soldier)return;
+ const servicePlace=document.getElementById('soldierPlace_'+index).value;
+ const serviceStatus=document.getElementById('soldierStatus_'+index).value;
+ const formHeld=document.getElementById('soldierHeld_'+index).value;
+ const buttons=document.querySelectorAll('#soldierRegisterBody tr')[index]?.querySelectorAll('button');
+ if(buttons)buttons.forEach(b=>b.disabled=true);
+ q03CallApi('updateSoldierRegister',{
+  regNo:soldier.regNo,servicePlace:servicePlace,serviceStatus:serviceStatus,formHeld:formHeld
+ },function(){
+  alert('සෙබළාගේ තොරතුරු Google Sheet එකේ සාර්ථකව යාවත්කාලීන කළා.');
+  loadSoldierRegister();
+ },function(error){
+  alert('යාවත්කාලීන කිරීම අසාර්ථකයි: '+error.message);
+  renderSoldierRegister();
+ });
+}
+
 function renderModule(page){
  const host=document.getElementById('moduleContent');
  const titles=moduleTitles[page]||moduleTitles.operator;
@@ -314,7 +391,7 @@ function renderModule(page){
    field('සේවයේ තත්ත්වය','serviceStatus','select',opts(['සක්‍රීය සේවය','විශ්‍රාම','වැරසසේමු']),true)+
    field('යුආඋ 01 පත් ඒකකය තුළ තිබේද?','formHeld','select',opts(['ඇත','නැත']),true)+
    field('සටහන්','notes','textarea'),'සෙබළා සුරකින්න')+
-   tableCard('ලියාපදිංචි සෙබළුන්',['රෙජි අංකය','නිලය','නම','WhatsApp අංකය','සේවය කරන ස්ථානය','සේවයේ තත්ත්වය','යුආඋ 01 පත්']);
+   '<section class="module-card"><h3>ලියාපදිස්චි සෙබළුන්</h3><div class="search-row"><input id="soldierRegisterSearch" type="search" placeholder="රෙජි අංකය / නම සොයන්න..." oninput="filterSoldierRegister(this.value)"><span id="soldierRegisterCount">දත්ත ලබාගනිමින්...</span><button class="action-btn secondary" type="button" onclick="loadSoldierRegister()">↻ යාවත්කාලීන කරන්න</button></div><div class="table-wrap"><table class="data-table" style="min-width:1120px"><thead><tr><th>රෙජි අංකය</th><th>නිලය</th><th>නම</th><th>WhatsApp අංකය</th><th>සේවය කරන ස්ථානය</th><th>සේවයේ තත්ත්වය</th><th>යුආඋ 01 පත්</th><th>ක්‍රියාව</th></tr></thead><tbody id="soldierRegisterBody"><tr><td class="empty-row" colspan="8">Google Sheet වෙතින් දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
  }else if(page==='requests'){
   html='<div class="module-note">මෙහි රෙදිපිළි වර්ගය සහ ඉල්ලුම් කරනු ලබන ප්‍රමාණය ඇතුළත් කරන්න. එක් ඉල්ලුමකට රෙදිපිළි වර්ග කිහිපයක් එක් කළ හැක.</div>'+
    formCard('නව රෙදිපිළි ඉල්ලුම',field('දිනය','date','date','',true)+field('රෙදිපිළි වර්ගය','clothingType','text','',true)+field('ඉල්ලුම් කරනු ලබන ප්‍රමාණය','quantity','number','',true)+field('සටහන්','notes','textarea'),'ඉල්ලුම ඇතුළත් කරන්න')+
@@ -355,6 +432,7 @@ function renderModule(page){
  }
  host.innerHTML=html;
  if(page==='issueRequests')loadAvailableClothingTypes();
+ if(page==='soldiers')loadSoldierRegister();
  host.querySelectorAll('form.module-form').forEach(f=>f.addEventListener('submit',e=>{
   e.preventDefault();
   if(f.id==='multiIssueForm'){
