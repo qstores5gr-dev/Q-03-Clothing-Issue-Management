@@ -338,6 +338,19 @@ function saveClothingIssueRequest_(params) {
     const soldier = getSoldierByRegNo(regNo);
     if (!soldier) throw new Error("මෙම රෙජි අංකය යුආඋ 01 පත් ලියාපදිංචියේ හමු නොවීය.");
     if (String(soldier.rank || "").trim() !== rank || String(soldier.name || "").trim() !== name) throw new Error("සෙබළාගේ විස්තර ලියාපදිංචි දත්ත සමඟ නොගැළපේ. නැවත සෙබළා තෝරන්න.");
+    const whatsapp = String(params.whatsapp || "").trim();
+    if (whatsapp) {
+      if (!/^[+0-9()\\-\\s]{7,20}$/.test(whatsapp)) throw new Error("WhatsApp අංකය නිවැරදිව ඇතුළත් කරන්න.");
+      const soldierSheet = getDatabase_().getSheetByName("යුආඋ 01 පත්");
+      const soldierValues = soldierSheet.getDataRange().getValues();
+      const soldierHeaders = soldierValues[0].map(function(h) { return String(h).trim(); });
+      const whatsappCol = soldierHeaders.indexOf("WhatsApp අංකය") + 1;
+      const regCol = soldierHeaders.indexOf("රෙජි අංකය");
+      if (!whatsappCol || regCol < 0) throw new Error("සෙබළුන් ලියාපදිංචි පත්‍රයේ WhatsApp අංකය හෝ රෙජි අංකය තීරුව හමු නොවීය.");
+      const soldierIndex = soldierValues.findIndex(function(row, index) { return index > 0 && String(row[regCol] || "").trim() === regNo; });
+      if (soldierIndex < 1) throw new Error("සෙබළාගේ ලියාපදිංචි වාර්තාව හමු නොවීය.");
+      soldierSheet.getRange(soldierIndex + 1, whatsappCol).setValue(whatsapp);
+    }
     const available = getAvailableClothingTypes();
     const availableMap = {};
     available.forEach(function(item) { availableMap[item.clothingType] = item.availableQty; });
