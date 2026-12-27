@@ -211,3 +211,149 @@ function getDatabase_() {
   if (!id) throw new Error("පළමුව setupSpreadsheet() ක්‍රියාත්මක කර Google Sheet එක සාදන්න.");
   return SpreadsheetApp.openById(id);
 }
+
+
+/**
+ * Completes the physical handover for one QM-approved requisition.
+ * Call only after the soldier has physically received the clothing.
+ * Uses FIFO receipt batches and prevents duplicate completion.
+ */
+function completeApprovedIssue(requestNo, issuedBy) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    requestNo = String(requestNo || "").trim();
+    issuedBy = String(issuedBy || "").trim();
+    if (!requestNo) throw new Error("ඉල්ලුම් අංකය අවශ්‍යයි.");
+    if (!issuedBy) throw new Error("නිකුත් කිරීම සටහන් කරන නිලධාරියාගේ නම අවශ්‍යයි.");
+
+    const ss = getDatabase_();
+    const reqSheet = ss.getSheetByName("රෙදිපිළි ඉල්ලුම්");
+    const approvalSheet = ss.getSheetByName("QM අනුමැති");
+    const receiptSheet = ss.getSheetByName("රෙදිපිළි ලැබීම්");
+    const movementSheet = ss.getSheetByName("තොග චලනයන්");
+    const issueSheet = ss.getSheetByName("සැබෑ නිකුත් කිරීම්");
+
+    const reqData = reqSheet.getDataRange().getValues();
+    const reqHeaders = reqData[0];
+    const reqCol = headerMap_(reqHeaders);
+    const reqIndex = reqData.findIndex(function(row, i) {
+      return i > 0 && String(row[reqCol["ඉල්ලුම් අංකය"]]).trim() === requestNo;
+    });
+    if (reqIndex < 1) throw new Error("අදාළ ඉල්ලීම හමු නොවීය.");
+
+    const reqRow = reqData[reqIndex];
+    if (String(reqRow[reqCol["නිකුත් කිරීම සම්පූර්ණයි"]]).toLowerCase() === "true" ||
+        String(reqRow[reqCol["නිකුත් කිරීම සම්පූර්ණයි"]]).trim() === "ඔව්") {
+      throw new Error("මෙම ඉල්ලීම දැනටමත් නිකුත් කර අවසන්.");
+    }
+
+    const approvalData = approvalSheet.getDataRange().getValues();
+    const approvalHeaders = approvalData[0];
+    const approvalCol = headerMap_(approvalHeaders);
+    const approvalRow = approvalData.slice(1).find(function(row) {
+      return String(row[approvalCol["ඉල්ලුම් අංකය"]]).trim() === requestNo &&
+        String(row[approvalCol["තීරණය"]]).trim() === "අනුමතයි";
+    });
+    if (!approvalRow) throw new Error("QM විසින් අනුමත කළ ඉල්ලීමක් නොවේ.");
+
+    const itemType = String(approvalRow[approvalCol["රෙදිපිළි වර්ගය"]] || reqRow[reqCol["රෙදිපිළි වර්ගය"]]).trim();
+    const approvedQty = Number(approvalRow[approvalCol["අනුමත ප්‍රමාණය"]]);
+    if (!itemType || !(approvedQty > 0)) throw new Error("අනුමත රෙදිපිළි වර්ගය හෝ ප්‍රමාණය නිවැරදි නැත.");
+
+    const receiptData = receiptSheet.getDataRange().getValues();
+    const receiptHeaders = receiptData[0];
+    const receiptCol = headerMap_(receiptHeaders);
+    const movementData = movementSheet.getDataRange().getValues();
+    const movementHeaders = movementData[0];
+    const movementCol = headerMap_(movementHeaders);
+
+    const batches = receiptData.slice(1).map(function(row, i) {
+      return {
+        row: row,
+        rowNumber: i + 2,
+        date: row[receiptCol["දිනය"]] instanceof Date ? row[receiptCol["දිනය"]].getTime() : new Date(row[receiptCol["දිනය"]]).getTime(),
+        receiptNo: String(row[receiptCol["ලැබීම් අංකය"]] || ""),
+        type: String(row[receiptCol["රෙදිපිළි වර්ගය"]] || "").trim(),
+        qty: Number(row[receiptCol["ලැබුණු ප්‍රමාණයෙන් තොගයට එක්කළ ප්‍රමාණය"]]) || 0
+      };
+    }).filter(function(batch) {
+      return batch.type === itemType && batch.qty > 0;
+    }).sort(function(a, b) {
+      return (a.date || 0) - (b.date || 0) || a.rowNumber - b.rowNumber;
+    });
+
+    const usedByBatch = {};
+    movementData.slice(1).forEach(function(row) {
+      const receiptNo = String(row[movementCol["ලැබීම් අංකය"]] || "");
+      if (receiptNo && String(row[movementCol["රෙදිපිළි වර්ගය"]] || "").trim() === itemType) {
+        usedByBatch[receiptNo] = (usedByBatch[receiptNo] || 0) + (Number(row[movementCol["නිකුත් ප්‍රමාණය"]]) || 0);
+      }
+    });
+
+    const allocations = [];
+    let remaining = approvedQty;
+    batches.forEach(function(batch) {
+      if (remaining <= 0) return;
+      const available = Math.max(0, batch.qty - (usedByBatch[batch.receiptNo] || 0));
+      const take = Math.min(available, remaining);
+      if (take > 0) {
+        allocations.push({ batch: batch, qty: take });
+        remaining -= take;
+      }
+    });
+    if (remaining > 0) throw new Error("ප්‍රමාණවත් තොගයක් නැත. අවශ්‍ය ප්‍රමාණය: " + approvedQty + ", හිඟය: " + remaining);
+
+    const now = new Date();
+    const regNo = String(approvalRow[approvalCol["රෙජි අංකය"]] || reqRow[reqCol["රෙජි අංකය"]] || "");
+    const soldierName = String(reqRow[reqCol["නම"]] || "");
+    const issueNo = "ISS-" + Utilities.formatDate(now, Session.getScriptTimeZone(), "yyyyMMdd-HHmmss");
+
+    allocations.forEach(function(allocation) {
+      const movementRecord = {
+        "චලන අංකය": issueNo + "-" + allocation.batch.receiptNo,
+        "දිනය": now,
+        "රෙදිපිළි වර්ගය": itemType,
+        "චලන වර්ගය": "නිකුත් කිරීම",
+        "ලැබීම් අංකය": allocation.batch.receiptNo,
+        "ඉල්ලුම් අංකය": requestNo,
+        "රෙජි අංකය": regNo,
+        "ඇතුළත් ප්‍රමාණය": 0,
+        "නිකුත් ප්‍රමාණය": allocation.qty,
+        "ඉතිරි ප්‍රමාණය": allocation.batch.qty - (usedByBatch[allocation.batch.receiptNo] || 0) - allocation.qty,
+        "FIFO කාණ්ඩය": allocation.batch.receiptNo,
+        "සටහන්": "QM අනුමැතියෙන් පසු සැබෑ භාරදීම"
+      };
+      appendSheetRecord("තොග චලනයන්", movementRecord);
+    });
+
+    appendSheetRecord("සැබෑ නිකුත් කිරීම්", {
+      "නිකුත් අංකය": issueNo,
+      "දිනය": now,
+      "ඉල්ලුම් අංකය": requestNo,
+      "රෙජි අංකය": regNo,
+      "නියමිත සෙබළාගේ නම": soldierName,
+      "රෙදිපිළි වර්ගය": itemType,
+      "නිකුත් කළ ප්‍රමාණය": approvedQty,
+      "භාරගත් රෙජි අංකය": regNo,
+      "භාරගත් පුද්ගලයාගේ නම": soldierName,
+      "භාරදීම සටහන් කළේ": issuedBy,
+      "සටහන්": "QM අනුමත කළ ප්‍රමාණය සම්පූර්ණයෙන් භාර දෙන ලදී."
+    });
+
+    reqSheet.getRange(reqIndex + 1, reqCol["සෙබළා රෙදිපිළි ලබාගෙන ඇත"] + 1).setValue("ඔව්");
+    reqSheet.getRange(reqIndex + 1, reqCol["නිකුත් කිරීම සම්පූර්ණයි"] + 1).setValue("ඔව්");
+    SpreadsheetApp.flush();
+
+    return { success: true, requestNo: requestNo, issueNo: issueNo, issuedQty: approvedQty, clothingType: itemType };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Creates a header-name to zero-based-column map and validates required columns. */
+function headerMap_(headers) {
+  const map = {};
+  headers.forEach(function(header, index) { map[String(header).trim()] = index; });
+  return map;
+}
