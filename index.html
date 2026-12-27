@@ -501,8 +501,7 @@ function submitSelectedRqRecommendations(){
   }
   tasks.push({r:r,qty:qty});
  }
- let officer=prompt('RQ නිර්දේශය සටහන් කරන නිලධාරියාගේ නම:');
- if(!officer)return;
+ const officer='RQ';
  const button=document.querySelector('#moduleContent button[onclick="submitSelectedRqRecommendations()"]');
  if(button)button.disabled=true;
  let index=0,success=0,errors=[];
