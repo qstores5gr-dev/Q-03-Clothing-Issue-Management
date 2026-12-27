@@ -378,6 +378,8 @@ function doGet(e) {
       result = { success: true, data: getAvailableClothingTypes() };
     } else if (action === "bulkRequestHistory") {
       result = { success: true, data: getBulkClothingRequestHistory() };
+    } else if (action === "bulkRequestsForRQ") {
+      result = { success: true, data: getBulkRequestsForRQ() };
     } else if (action === "issueRequestHistory") {
       result = { success: true, data: getClothingIssueRequestHistory() };
     } else {
@@ -459,9 +461,13 @@ function getClothingIssueRequestHistory() {
 function ensureBulkRequestSheet_() {
   const ss=getDatabase_(),name="තොග රෙදිපිළි ඉල්ලුම්";
   let sheet=ss.getSheetByName(name);
-  const headers=["ඉල්ලුම් අංකය","දිනය","ඉල්ලුම් කරන ස්ථානය","රෙදිපිළි වර්ගය","ඉල්ලූ ප්‍රමාණය","තත්ත්වය","සටහන්","ඇතුළත් කළ දිනය"];
+  const headers=["ඉල්ලුම් අංකය","දිනය","ඉල්ලුම් කරන ස්ථානය","රෙදිපිළි වර්ගය","ඉල්ලූ ප්‍රමාණය","තත්ත්වය","සටහන්","ඇතුළත් කළ දිනය","RQ නිර්දේශිත ප්‍රමාණය","RQ නිර්දේශ කළ දිනය"];
   if(!sheet)sheet=ss.insertSheet(name);
   if(sheet.getLastRow()===0){sheet.getRange(1,1,1,headers.length).setValues([headers]);sheet.setFrozenRows(1);sheet.getRange(1,1,1,headers.length).setFontWeight("bold").setFontColor("#FFFFFF").setBackground("#14243D").setWrap(true);}
+  else {
+    const existing=sheet.getRange(1,1,1,sheet.getLastColumn()).getValues()[0].map(String);
+    headers.forEach(function(header){if(existing.indexOf(header)===-1){const col=sheet.getLastColumn()+1;sheet.getRange(1,col).setValue(header).setFontWeight("bold").setFontColor("#FFFFFF").setBackground("#14243D").setWrap(true);}});
+  }
   return sheet;
 }
 function saveBulkClothingRequest_(params) {
@@ -478,6 +484,45 @@ function saveBulkClothingRequest_(params) {
     SpreadsheetApp.flush();return {success:true,requestNo:requestNo,itemCount:clean.length};
   } finally {lock.releaseLock();}
 }
+
+function getBulkRequestsForRQ() {
+  const sheet=ensureBulkRequestSheet_(),values=sheet.getDataRange().getValues();
+  if(values.length<2)return [];
+  const headers=values[0].map(String),idx={};
+  headers.forEach(function(h,i){idx[h]=i;});
+  return values.slice(1).map(function(r,i){
+    if(String(r[idx["තත්ත්වය"]]||"").trim()!=="RQ වෙත යවා ඇත")return null;
+    const d=r[idx["දිනය"]];
+    return {rowNumber:i+2,requestNo:String(r[idx["ඉල්ලුම් අංකය"]]||""),
+      date:d instanceof Date?Utilities.formatDate(d,Session.getScriptTimeZone(),"dd/MM/yyyy"):String(d||""),
+      location:String(r[idx["ඉල්ලුම් කරන ස්ථානය"]]||""),clothingType:String(r[idx["රෙදිපිළි වර්ගය"]]||""),
+      quantity:Number(r[idx["ඉල්ලූ ප්‍රමාණය"]]||0)};
+  }).filter(Boolean).reverse();
+}
+function updateBulkRQRecommendations_(params) {
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try {
+    let items;try{items=JSON.parse(String(params.items||"[]"));}catch(e){throw new Error("නිර්දේශ ලැයිස්තුව කියවිය නොහැක.");}
+    if(!Array.isArray(items)||!items.length)throw new Error("නිර්දේශ කිරීමට ඉල්ලීම් තෝරන්න.");
+    const sheet=ensureBulkRequestSheet_(),headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getValues()[0].map(String);
+    const statusCol=headers.indexOf("තත්ත්වය")+1,qtyCol=headers.indexOf("RQ නිර්දේශිත ප්‍රමාණය")+1,dateCol=headers.indexOf("RQ නිර්දේශ කළ දිනය")+1;
+    const now=new Date(),seen={};
+    items.forEach(function(item){
+      const rowNo=Number(item.rowNumber),qty=Number(item.recommendedQty);
+      if(!Number.isInteger(rowNo)||rowNo<2||rowNo>sheet.getLastRow()||seen[rowNo])throw new Error("තෝරාගත් ඉල්ලීම් පේළිය වලංගු නැත.");
+      seen[rowNo]=true;
+      const row=sheet.getRange(rowNo,1,1,sheet.getLastColumn()).getValues()[0];
+      const requested=Number(row[headers.indexOf("ඉල්ලූ ප්‍රමාණය")]);
+      if(String(row[statusCol-1]||"").trim()!=="RQ වෙත යවා ඇත")throw new Error("මෙම ඉල්ලීම දැනටමත් නිර්දේශ කර ඇත හෝ තත්ත්වය වෙනස් වී ඇත.");
+      if(!Number.isInteger(qty)||qty<1||qty>requested)throw new Error("නිර්දේශිත ප්‍රමාණය ඉල්ලූ ප්‍රමාණයට වඩා වැඩි හෝ වැරදි විය නොහැක.");
+      sheet.getRange(rowNo,statusCol).setValue("RQ විසින් නිර්දේශ කර ඇත");
+      sheet.getRange(rowNo,qtyCol).setValue(qty);
+      sheet.getRange(rowNo,dateCol).setValue(now);
+    });
+    SpreadsheetApp.flush();return {success:true,itemCount:items.length};
+  } finally {lock.releaseLock();}
+}
+
 function getBulkClothingRequestHistory() {
   const values=ensureBulkRequestSheet_().getDataRange().getValues();if(values.length<2)return [];
   const h=values[0],groups={};
@@ -497,6 +542,8 @@ function doPost(e) {
     if (!/^q03_[A-Za-z0-9_]+$/.test(token)) throw new Error("ආරක්ෂක ටෝකනය වලංගු නැත.");
     if (String(params.action || "") === "submitBulkClothingRequest") {
       result = saveBulkClothingRequest_(params);
+    } else if (String(params.action || "") === "updateBulkRQRecommendations") {
+      result = updateBulkRQRecommendations_(params);
     } else if (String(params.action || "") === "submitClothingRequest") {
       result = saveClothingIssueRequest_(params);
     } else if (String(params.action || "") === "updateSoldierRegister") {
