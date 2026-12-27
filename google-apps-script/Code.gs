@@ -178,34 +178,12 @@ function appendSheetRecord(sheetName, record) {
 }
 
 function getDashboardSummary() {
-  const ss = getDatabase_();
-  const stockSheet = ss.getSheetByName("තොග චලනයන්");
-  const stockRows = stockSheet.getDataRange().getValues();
-  const totals = {};
-
-  if (stockRows.length > 1) {
-    const headers = stockRows[0];
-    const typeCol = headers.indexOf("රෙදිපිළි වර්ගය");
-    const inCol = headers.indexOf("ඇතුළත් ප්‍රමාණය");
-    const outCol = headers.indexOf("නිකුත් ප්‍රමාණය");
-    for (let i = 1; i < stockRows.length; i++) {
-      const row = stockRows[i];
-      const type = row[typeCol];
-      if (!type) continue;
-      if (!totals[type]) totals[type] = { received: 0, issued: 0, balance: 0 };
-      totals[type].received += Number(row[inCol]) || 0;
-      totals[type].issued += Number(row[outCol]) || 0;
-      totals[type].balance = totals[type].received - totals[type].issued;
-    }
-  }
-
-  return {
-    stock: totals,
-    soldierCount: Math.max(0, ss.getSheetByName("යුආඋ 01 පත්").getLastRow() - 1),
-    requisitionCount: Math.max(0, ss.getSheetByName("රෙදිපිළි ඉල්ලුම්").getLastRow() - 1)
-  };
+  const soldiers=getSheetRows("යුආඋ 01 පත්"),receipts=getSheetRows("රෙදිපිළි ලැබීම්"),issues=getSheetRows("සැබෑ නිකුත් කිරීම්");
+  const ledger2=getSheetRows("රෙදිපිළි II භාරගැනීම්"),ledger3=getSheetRows("රෙදිපිළි III භාරගැනීම්"),movements=getSheetRows("තොග චලනයන්"),totals={};
+  movements.forEach(function(row){const type=String(row["රෙදිපිළි වර්ගය"]||"").trim();if(!type)return;if(!totals[type])totals[type]={received:0,issued:0,balance:0};totals[type].received+=Number(row["ඇතුළත් ප්‍රමාණය"])||0;totals[type].issued+=Number(row["නිකුත් ප්‍රමාණය"])||0;totals[type].balance=totals[type].received-totals[type].issued;});
+  const stock=Object.keys(totals).map(function(type){return {clothingType:type,received:totals[type].received,issued:totals[type].issued,balance:totals[type].balance};}).sort(function(a,b){return b.balance-a.balance||a.clothingType.localeCompare(b.clothingType,"si");});
+  return {connected:true,updatedAt:Utilities.formatDate(new Date(),Session.getScriptTimeZone(),"dd/MM/yyyy HH:mm:ss"),soldierCount:soldiers.length,receiptCount:receipts.length,issueCount:issues.length,ledger1Count:receipts.length+issues.length,ledger2Count:ledger2.length,ledger3Count:ledger3.length,totalStock:stock.reduce(function(sum,item){return sum+item.balance;},0),stock:stock};
 }
-
 function getDatabase_() {
   const id = PropertiesService.getScriptProperties().getProperty(SPREADSHEET_PROPERTY);
   if (!id) throw new Error("පළමුව setupSpreadsheet() ක්‍රියාත්මක කර Google Sheet එක සාදන්න.");
@@ -295,7 +273,9 @@ function doGet(e) {
   const callback = String(params.callback || "");
   let result;
   try {
-    if (action === "getSoldierRegister") {
+    if (action === "dashboardSummary") {
+      result = { success: true, data: getDashboardSummary() };
+    } else if (action === "getSoldierRegister") {
       result = { success: true, data: getSoldierRegister() };
     } else if (action === "searchSoldiers") {
       result = { success: true, data: searchSoldiersByRegNo(params.q || "") };
