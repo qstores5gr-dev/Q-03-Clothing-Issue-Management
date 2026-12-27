@@ -493,9 +493,28 @@ function renderModule(page){
   if(f.id==='multiIssueForm'){
    const rows=[...f.querySelectorAll('.issue-item-row')];
    if(!rows.length){alert('අවම වශයෙන් එක් රෙදිපිළි වර්ගයක් ඇතුළත් කරන්න.');return;}
-   for(const row of rows){if(!row.querySelector('[name="clothingType[]"]').value||!row.querySelector('[name="quantity[]"]').value||!row.querySelector('[name="issueType[]"]').value){alert('සියලු රෙදිපිළි පේළිවල විස්තර සම්පූර්ණ කරන්න.');return;}}
-   alert('බහු රෙදිපිළි ඉල්ලීම් පෝරමය සකස් කර ඇත. Google Sheet දත්ත සම්බන්ධ කිරීමෙන් පසු රෙජි අංක සෙවීම, තොග ලැයිස්තුව සහ RQ වෙත සුරැකීම සක්‍රීය වේ. තවම දත්ත සුරැකෙන්නේ නැහැ.');
-  }else alert('මෙම පෝරමයේ Google Sheet දත්ත සුරැකීම සම්බන්ධ කිරීම මීළඟ පියවරයි. තවම දත්ත සුරැකෙන්නේ නැහැ.');
+   const items=[];
+   for(const row of rows){
+    const clothingType=row.querySelector('[name="clothingType[]"]').value.trim();
+    const issueType=row.querySelector('[name="issueType[]"]').value.trim();
+    const quantity=Number(row.querySelector('[name="quantity[]"]').value);
+    if(!clothingType||!issueType||!Number.isInteger(quantity)||quantity<1){alert('සියලු රෙදිපිළි පේළිවල නිවැරදි වර්ගය, නිකුත් කිරීමේ විස්තරය සහ ධන පූර්ණ සංඛ්‍යා ප්‍රමාණයක් ඇතුළත් කරන්න.');return;}
+    items.push({clothingType:clothingType,issueType:issueType,quantity:quantity});
+   }
+   const regNo=f.querySelector('[name="regNo"]').value.trim();
+   const rank=f.querySelector('[name="rank"]').value.trim();
+   const name=f.querySelector('[name="name"]').value.trim();
+   if(!regNo||!rank||!name){alert('ලියාපදිංචි සෙබළෙකු තෝරා රෙජි අංකය, නිලය සහ නම තහවුරු කරන්න.');return;}
+   const submit=f.querySelector('button[type="submit"]');
+   if(submit){submit.disabled=true;submit.textContent='Google Sheet වෙත සුරකිමින්...';}
+   q03PostApi('submitClothingRequest',{regNo:regNo,rank:rank,name:name,items:JSON.stringify(items)},function(result){
+    alert('රෙදිපිළි ඉල්ලුම සාර්ථකව Google Sheet එකේ සුරැකී RQ වෙත යොමු කළා.\\nඉල්ලුම් අංකය: '+result.requestNo+'\\nඇතුළත් කළ රෙදිපිළි පේළි: '+result.itemCount);
+    renderModule('issueRequests');
+   },function(error){
+    if(submit){submit.disabled=false;submit.textContent='RQ වෙත යවන්න';}
+    alert('ඉල්ලුම සුරැකීමට නොහැකි විය: '+error.message);
+   });
+  }else alert('මෙම පෝරමයේ දත්ත සුරැකීමේ සම්බන්ධතාව තවම සකස් කර නැත.');
  }));
  document.getElementById('moduleTitle').textContent=titles[0];
  document.getElementById('moduleSubtitle').textContent=titles[1];
