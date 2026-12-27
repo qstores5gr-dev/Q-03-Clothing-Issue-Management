@@ -552,38 +552,61 @@ async function renderVoucherPdf(){
  finally{q03VoucherPdfLoading=false;}
 }
 function buildVoucherFields(){
- const host=document.getElementById('voucherFields');if(!host||host.dataset.ready==='1')return;
+ const host=document.getElementById('voucherFields');
+ if(!host)return;
+ host.innerHTML='';
  host.dataset.ready='1';
- // Coordinates below are measured against the supplied original Letter-size PDF preview (1020 x 1320).
- const add=(x,y,w,h,placeholder='',cls='')=>{
-  const el=document.createElement('input');el.type='text';el.className='voucher-field '+cls;
-  el.style.left=(x/1020*100)+'%';el.style.top=(y/1320*100)+'%';el.style.width=(w/1020*100)+'%';el.style.height=(h/1320*100)+'%';
-  el.autocomplete='off';el.spellcheck=false;host.appendChild(el);return el;
+
+ // Coordinates are measured from the supplied original Letter-size voucher
+ // rendered at 816 x 1056. Percent positioning keeps the overlay aligned
+ // at every screen zoom and in print.
+ const add=(x,y,w,h,cls='')=>{
+  const el=document.createElement('input');
+  el.type='text';
+  el.className='voucher-field '+cls;
+  el.style.left=(x/816*100)+'%';
+  el.style.top=(y/1056*100)+'%';
+  el.style.width=(w/816*100)+'%';
+  el.style.height=(h/1056*100)+'%';
+  el.autocomplete='off';
+  el.spellcheck=false;
+  el.setAttribute('aria-label','යුආපොදු 02 පත්‍රිකාවේ ඇතුළත් කිරීමේ ස්ථානය');
+  host.appendChild(el);
+  return el;
  };
- // Voucher number/date dotted lines: left and right blocks.
- add(205,140,320,17);add(205,166,320,17);
- add(668,140,210,17);add(668,166,210,17);
- // Issued by / issued to dotted areas.
- add(160,225,330,18);add(585,225,330,18);
- // Authority for issue: short dotted line beside Sect. or Sub Sect.
- add(377,365,43,16);
- // Item table: only the 18 body rows are editable; headings and printed grid remain untouched.
- const xs=[71,129,234,518,581,703,760,809,859,924];
- const y0=412,y1=818,rows=18,rh=(y1-y0)/rows;
- for(let r=0;r<rows;r++){
+
+ // Issue voucher number/date and receipt voucher number/date.
+ add(164,111,258,15);
+ add(164,132,258,15);
+ add(435,111,278,15);
+ add(435,132,278,15);
+
+ // Issued by / Issued to.
+ add(129,178,99,16);
+ add(469,178,96,16);
+
+ // Item table: the nine actual printed columns and all eighteen body rows.
+ const xs=[56,102,187,414,465,563,609,648,687,740];
+ const yTop=330, yBottom=655, rowCount=18;
+ const rowHeight=(yBottom-yTop)/rowCount;
+ for(let r=0;r<rowCount;r++){
+  const y=yTop+r*rowHeight;
   for(let c=0;c<xs.length-1;c++){
-   const left=xs[c]+2, top=y0+r*rh+2, width=xs[c+1]-xs[c]-4, height=rh-4;
-   add(left,top,width,height,'','cell');
+   add(xs[c]+1.5,y+1.2,xs[c+1]-xs[c]-3,rowHeight-2.4,'cell');
   }
  }
- // Signature dotted lines.
- add(92,849,225,18,'','small');add(374,849,226,18,'','small');add(656,849,225,18,'','small');
- // Consignor, approving officer and consignee detail lines (five each).
- for(let r=0;r<5;r++){
-  const y=960+r*26;
-  add(194,y,124,17,'','small');
-  add(475,y,126,17,'','small');
-  add(755,y,126,17,'','small');
+
+ // Signature lines.
+ add(74,678,180,15,'small');
+ add(300,678,198,15,'small');
+ add(528,678,182,15,'small');
+
+ // Five detail lines under each signature block.
+ const detailY=[766,785,803,822,840];
+ for(const y of detailY){
+  add(135,y,133,15,'small');
+  add(364,y,132,15,'small');
+  add(590,y,120,15,'small');
  }
 }
 
