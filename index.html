@@ -332,33 +332,6 @@ function bulkItemRowHtml(n){
 function addBulkItemRow(){const host=document.getElementById('bulkItemRows');if(host)host.insertAdjacentHTML('beforeend',bulkItemRowHtml(host.querySelectorAll('.bulk-item-row').length+1));}
 function loadBulkRequestHistory(){const body=document.getElementById('bulkRequestHistory');if(!body)return;q03CallApi('bulkRequestHistory',{},function(rows){if(!rows.length){body.innerHTML='<tr><td class="empty-row" colspan="5">තවම තොග ඉල්ලීම් නැත.</td></tr>';return;}body.innerHTML=rows.map(r=>'<tr><td>'+escapeHtml(r.requestNo)+'</td><td>'+escapeHtml(r.date)+'</td><td>'+escapeHtml(r.location)+'</td><td>'+escapeHtml(r.items)+'</td><td>'+escapeHtml(r.status)+'</td></tr>').join('');},function(e){body.innerHTML='<tr><td class="empty-row" colspan="5">'+escapeHtml(e.message)+'</td></tr>';});}
 
-function loadBulkRequestsForRQ(){
- const body=document.getElementById('bulkRQBody');if(!body)return;
- q03CallApi('bulkRequestsForRQ',{},function(rows){
-  if(!rows.length){body.innerHTML='<tr><td class="empty-row" colspan="7">දැනට RQ නිර්දේශය සඳහා නව තොග ඉල්ලීම් නැත.</td></tr>';return;}
-  body.innerHTML=rows.map(function(r){
-   return '<tr data-bulk-row="'+Number(r.rowNumber)+'" data-requested="'+Number(r.quantity)+'"><td><input type="checkbox" class="bulk-rq-select" aria-label="ඉල්ලීම තෝරන්න"></td><td>'+escapeHtml(r.requestNo)+'</td><td>'+escapeHtml(r.date)+'</td><td>'+escapeHtml(r.location)+'</td><td>'+escapeHtml(r.clothingType)+'</td><td>'+escapeHtml(r.quantity)+'</td><td><input class="bulk-rq-qty" type="number" min="1" max="'+Number(r.quantity)+'" step="1" value="'+Number(r.quantity)+'" style="width:100px"></td></tr>';
-  }).join('');
- },function(e){body.innerHTML='<tr><td class="empty-row" colspan="7">'+escapeHtml(e.message)+'</td></tr>';});
-}
-function submitBulkRQRecommendations(){
- const body=document.getElementById('bulkRQBody');if(!body)return;
- const selected=[...body.querySelectorAll('tr[data-bulk-row]')].filter(function(row){return row.querySelector('.bulk-rq-select').checked;});
- if(!selected.length){alert('QM වෙත නිර්දේශ කිරීමට අවම වශයෙන් එක් ඉල්ලීමක් තෝරන්න.');return;}
- const items=[];
- for(const row of selected){
-  const requested=Number(row.dataset.requested),qty=Number(row.querySelector('.bulk-rq-qty').value);
-  if(!Number.isInteger(qty)||qty<1||qty>requested){alert('නිර්දේශිත ප්‍රමාණය 1 සිට ඉල්ලූ ප්‍රමාණය දක්වා විය යුතුයි.');return;}
-  items.push({rowNumber:Number(row.dataset.bulkRow),recommendedQty:qty});
- }
- const btn=document.querySelector('button[onclick="submitBulkRQRecommendations()"]');
- if(btn){btn.disabled=true;btn.textContent='නිර්දේශය සුරකිමින්...';}
- q03PostApi('updateBulkRQRecommendations',{items:JSON.stringify(items)},function(result){
-  alert('තෝරාගත් තොග ඉල්ලීම් RQ විසින් නිර්දේශ කර QM වෙත යොමු කළා. පේළි ගණන: '+result.itemCount);
-  renderModule('rq');
- },function(e){if(btn){btn.disabled=false;btn.textContent='✓ තෝරාගත් ඉල්ලීම් QM වෙත නිර්දේශ කරමි';}alert('RQ නිර්දේශය සුරැකීමට නොහැකි විය: '+e.message);});
-}
-
 function issueItemRowHtml(n){
  const options='<option value="">ගබඩා තොගයෙන් තෝරන්න</option>'+q03AvailableClothing.map(item=>'<option value="'+escapeHtml(item.clothingType)+'">'+escapeHtml(item.clothingType)+' (ඉතිරි: '+item.availableQty+')</option>').join('');
  return '<div class="form-grid issue-item-row" style="margin:10px 0;padding:14px;border:1px solid #29435e;border-radius:12px">'+
@@ -471,9 +444,8 @@ function renderModule(page){
   html='<div class="module-note">RQ විසින් නිර්දේශ කළ ඉල්ලීම් මෙහි පෙන්වනු ඇත. අනුමත කළ යුතු සෑම ඉල්ලීමක් ඉදිරියේම ටික් (✓) කර, අවසානයේ “අනුමත කරමි” බට්න් එක ඔබන්න. QM අනුමැතියෙන් පමණක් තොගය අඩු නොවේ.</div>'+
    '<section class="module-card"><h3>රෙදිපිළි නිකුත් කිරීම සඳහා අනුමැතිය</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','RQ නිර්දේශය','අනුමැතිය'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody><tr><td class="empty-row" colspan="9">RQ නිර්දේශ දත්ත Google Sheet සමඟ සම්බන්ධ කළ පසු සෑම ඉල්ලීමක්ම වෙන වෙනම පේළියකින් සහ අනුමැතිය සඳහා ටික් කොටුවකින් මෙහි පෙන්වනු ඇත.</td></tr></tbody></table></div><div class="form-footer"><button class="action-btn" type="button" disabled title="RQ නිර්දේශ දත්ත සම්බන්ධ කළ පසු සක්‍රීය වේ">✓ අනුමත කරමි</button></div></section>';
  }else if(page==='rq'){
-  html='<div class="module-note">Computer Operator විසින් එවන ලද තොග රෙදිපිළි ඉල්ලීම් මෙහි පෙන්වයි. එක් එක් පේළිය පරීක්ෂා කර නිර්දේශිත ප්‍රමාණය ඇතුළත් කර ටික් කරන්න. “නිර්දේශ කරමි” බට්න් එකෙන් QM වෙත යොමු වේ. මෙයින් ගබඩා තොගය අඩු නොවේ.</div>'+
-   '<section class="module-card"><h3>තොග රෙදිපිළි ඉල්ලීම් – RQ නිර්දේශය</h3><div class="table-wrap"><table class="data-table"><thead><tr>'+['තෝරන්න','ඉල්ලුම් අංකය','දිනය','ඉල්ලුම් කරන ස්ථානය','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','නිර්දේශිත ප්‍රමාණය'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="bulkRQBody"><tr><td class="empty-row" colspan="7">Google Sheet වෙතින් දත්ත ලබාගනිමින්...</td></tr></tbody></table></div><div class="form-footer"><button class="action-btn" type="button" onclick="submitBulkRQRecommendations()">✓ තෝරාගත් ඉල්ලීම් QM වෙත නිර්දේශ කරමි</button></div></section>'+
-   '<section class="module-card"><h3>සෙබළුන්ගේ තනි රෙදිපිළි ඉල්ලීම්</h3><div class="module-note">සෙබළුන්ගේ තනි ඉල්ලීම් සඳහා වන RQ නිර්දේශ කොටස වෙනම පවතී.</div></section>';
+  html='<div class="module-note">RQ නිර්දේශ කිරීම සහ QM අනුමැතිය අවශ්‍ය වන්නේ සෙබළෙකුට රෙදිපිළි නිකුත් කිරීම සඳහා ඉදිරිපත් කරන තනි ඉල්ලීම්වලට පමණි. Computer Operator විසින් කරන සාමාන්‍ය රෙදිපිළි ඉල්ලුම් සටහන් කිරීම සහ රෙදිපිළි ලැබීම් සටහන් කිරීම මෙම අංශයට අදාළ නොවේ.</div>'+
+   '<section class="module-card"><h3>සෙබළුන්ගේ රෙදිපිළි නිකුත් කිරීමේ ඉල්ලීම් – RQ නිර්දේශය</h3><div class="module-note">මෙහි පෙන්වන්නේ සෙබළාගේ රෙජි අංකය, නම, නිකුත් කළ යුතු රෙදිපිළි වර්ග සහ ප්‍රමාණ ඇතුළත් තනි නිකුත් කිරීමේ ඉල්ලීම් පමණි. RQ නිර්දේශයෙන් පසු QM අනුමැතිය සඳහා යොමු කෙරේ.</div><div class="empty-row">තනි නිකුත් කිරීමේ ඉල්ලීම් සඳහා RQ නිර්දේශ ක්‍රියාවලිය ඊළඟ පියවරේදී සම්බන්ධ කරමු.</div></section>';
  }else if(page==='operator'){
   html='<div class="role-tiles"><button class="role-tile" onclick="showPage(\'soldiers\')"><strong>♙ යුආඋ 01 පත්</strong><small>සෙබළුන් ලියාපදිංචිය</small></button><button class="role-tile" onclick="showPage(\'requests\')"><strong>▤ රෙදිපිළි ඉල්ලුම් කිරීම</strong><small>රෙදිපිළි වර්ගය සහ ඉල්ලුම් කරනු ලබන ප්‍රමාණය</small></button><button class="role-tile" onclick="showPage(\'receipts\')"><strong>▤ රෙදිපිළි ලැබීම්</strong><small>ලැබුණු රෙදිපිළි තොග ඇතුළත් කිරීම</small></button><button class="role-tile" onclick="showPage(\'issueRequests\')"><strong>⇧ රෙදිපිළි නිකුත් කිරීම්</strong><small>සෙබළාගේ විස්තර සහ නිකුත් කළ යුතු ප්‍රමාණය RQ වෙත යැවීම</small></button><button class="role-tile" onclick="showPage(\'reports\')"><strong>▥ අනුමත වාර්තා</strong><small>අනුමත කළ රෙදිපිළි නිකුත් කිරීම් පිළිබඳ වාර්තා</small></button></div>';
  }else if(page==='soldiers'){
@@ -526,7 +498,7 @@ function renderModule(page){
  }
  host.innerHTML=html;
  if(page==='requests')loadBulkRequestHistory();
- if(page==='rq')loadBulkRequestsForRQ();
+
  if(page==='issueRequests')loadAvailableClothingTypes();
  if(page==='voucher02')initVoucher02();
  if(page==='soldiers')loadSoldierRegister();
