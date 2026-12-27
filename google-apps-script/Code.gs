@@ -357,3 +357,35 @@ function headerMap_(headers) {
   headers.forEach(function(header, index) { map[String(header).trim()] = index; });
   return map;
 }
+
+
+/** Look up a soldier's registered rank and name by registration number. */
+function getSoldierByRegNo(regNo) {
+  regNo = String(regNo || "").trim();
+  if (!regNo) return null;
+  const rows = getSheetRows("යුආඋ 01 පත්");
+  const found = rows.find(function(row) {
+    return String(row["රෙජි අංකය"] || "").trim().toLowerCase() === regNo.toLowerCase();
+  });
+  if (!found) return null;
+  return {
+    regNo: found["රෙජි අංකය"],
+    rank: found["නිලය"],
+    name: found["නම"],
+    whatsapp: found["WhatsApp අංකය"] || ""
+  };
+}
+
+/** Return clothing types with positive available stock, calculated from stock movements. */
+function getAvailableClothingTypes() {
+  const rows = getSheetRows("තොග චලනයන්");
+  const totals = {};
+  rows.forEach(function(row) {
+    const type = String(row["රෙදිපිළි වර්ගය"] || "").trim();
+    if (!type) return;
+    if (!totals[type]) totals[type] = 0;
+    totals[type] += (Number(row["ඇතුළත් ප්‍රමාණය"]) || 0) - (Number(row["නිකුත් ප්‍රමාණය"]) || 0);
+  });
+  return Object.keys(totals).filter(function(type) { return totals[type] > 0; })
+    .map(function(type) { return { clothingType: type, availableQty: totals[type] }; });
+}
