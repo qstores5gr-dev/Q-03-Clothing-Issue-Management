@@ -301,6 +301,8 @@ function doGet(e) {
       result = { success: true, data: searchSoldiersByRegNo(params.q || "") };
     } else if (action === "clothingTypeOptions") {
       result = { success: true, data: getClothingTypeOptions() };
+    } else if (action === "requestedClothingTypeOptions") {
+      result = { success: true, data: getRequestedClothingTypeOptions() };
     } else if (action === "availableClothingTypes") {
       result = { success: true, data: getAvailableClothingTypes() };
     } else if (action === "bulkRequestHistory") {
@@ -608,6 +610,21 @@ function getSoldierByRegNo(regNo) {
 }
 
 /** Return clothing types with positive available stock, calculated from stock movements. */
+function getRequestedClothingTypeOptions() {
+  const rows = getSheetRows("තොග රෙදිපිළි ඉල්ලුම්");
+  const seen = {};
+  const result = [];
+  rows.forEach(function(row) {
+    const type = String(row["රෙදිපිළි වර්ගය"] || "").trim();
+    if (!type || seen[type]) return;
+    seen[type] = true;
+    result.push({ clothingType: type });
+  });
+  return result.sort(function(a, b) {
+    return a.clothingType.localeCompare(b.clothingType, "si");
+  });
+}
+
 function getClothingTypeOptions() {
   const rows=getSheetRows("රෙදිපිළි වර්ග");
   const seen={},result=[];
