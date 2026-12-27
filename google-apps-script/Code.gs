@@ -508,7 +508,7 @@ function doPost(e) {
     result = { success: false, error: String(err && err.message ? err.message : err) };
   }
   const payload = JSON.stringify({ token: token, result: result }).replace(/</g, "\\u003c");
-  return HtmlService.createHtmlOutput('<!doctype html><html><body><script>window.parent.postMessage(' + payload + ', "*");</script></body></html>')
+  return HtmlService.createHtmlOutput('<!doctype html><html><body><script>window.top.postMessage(' + payload + ', "*");</script></body></html>')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
