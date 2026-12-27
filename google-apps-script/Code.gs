@@ -389,3 +389,23 @@ function getAvailableClothingTypes() {
   return Object.keys(totals).filter(function(type) { return totals[type] > 0; })
     .map(function(type) { return { clothingType: type, availableQty: totals[type] }; });
 }
+
+
+/**
+ * Find soldiers by any part of the registration number.
+ * Returns matching registration number, rank and name for autocomplete.
+ */
+function searchSoldiersByRegNo(partialRegNo) {
+  const query = String(partialRegNo || "").trim().toLowerCase();
+  if (query.length < 2) return [];
+  return getSheetRows("යුආඋ 01 පත්").filter(function(row) {
+    return String(row["රෙජි අංකය"] || "").toLowerCase().indexOf(query) !== -1;
+  }).slice(0, 20).map(function(row) {
+    return {
+      regNo: row["රෙජි අංකය"],
+      rank: row["නිලය"],
+      name: row["නම"],
+      whatsapp: row["WhatsApp අංකය"] || ""
+    };
+  });
+}
