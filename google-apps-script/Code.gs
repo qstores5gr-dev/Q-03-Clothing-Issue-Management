@@ -370,7 +370,9 @@ function doGet(e) {
   const callback = String(params.callback || "");
   let result;
   try {
-    if (action === "searchSoldiers") {
+    if (action === "getSoldierRegister") {
+      result = { success: true, data: getSoldierRegister() };
+    } else if (action === "searchSoldiers") {
       result = { success: true, data: searchSoldiersByRegNo(params.q || "") };
     } else if (action === "availableClothingTypes") {
       result = { success: true, data: getAvailableClothingTypes() };
@@ -456,14 +458,66 @@ function doPost(e) {
   let result;
   try {
     if (!/^q03_[A-Za-z0-9_]+$/.test(token)) throw new Error("ආරක්ෂක ටෝකනය වලංගු නැත.");
-    if (String(params.action || "") === "submitClothingRequest") result = saveClothingIssueRequest_(params);
-    else throw new Error("නොදන්නා දත්ත සුරැකීමේ ක්‍රියාවකි.");
+    if (String(params.action || "") === "submitClothingRequest") {
+      result = saveClothingIssueRequest_(params);
+    } else if (String(params.action || "") === "updateSoldierRegister") {
+      result = updateSoldierRegister_(params);
+    } else {
+      throw new Error("නොදන්නා දත්ත සුරැකීමේ ක්‍රියාවකි.");
+    }
   } catch (err) {
     result = { success: false, error: String(err && err.message ? err.message : err) };
   }
   const payload = JSON.stringify({ token: token, result: result }).replace(/</g, "\\u003c");
   return HtmlService.createHtmlOutput('<!doctype html><html><body><script>window.parent.postMessage(' + payload + ', "*");</script></body></html>')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/** Return the full soldier register in the field names expected by the frontend. */
+function getSoldierRegister() {
+  return getSheetRows("යුආඋ 01 පත්").map(function(row) {
+    return {
+      regNo: String(row["රෙජි අංකය"] || ""),
+      rank: String(row["නිලය"] || ""),
+      name: String(row["නම"] || ""),
+      whatsapp: String(row["WhatsApp අංකය"] || ""),
+      servicePlace: String(row["සේවය කරන ස්ථානය"] || ""),
+      serviceStatus: String(row["සේවයේ තත්ත්වය"] || ""),
+      formHeld: String(row["ඒකකය තුළ ඇති/නැති"] || "")
+    };
+  });
+}
+
+/** Update only the three editable service fields for an existing soldier. */
+function updateSoldierRegister_(params) {
+  const regNo = String(params.regNo || "").trim();
+  if (!regNo) throw new Error("රෙජි අංකය අවශ්‍යයි.");
+  const allowedPlace = ["ඒකකය තුළ", "අරෙසේ", "තාවකාලික යාකිරීම්"];
+  const allowedStatus = ["සක්‍රීය සේවය", "විශ්‍රාම", "වැරසසේමු"];
+  const allowedHeld = ["ඇත", "නැත"];
+  const servicePlace = String(params.servicePlace || "").trim();
+  const serviceStatus = String(params.serviceStatus || "").trim();
+  const formHeld = String(params.formHeld || "").trim();
+  if (allowedPlace.indexOf(servicePlace) < 0 || allowedStatus.indexOf(serviceStatus) < 0 || allowedHeld.indexOf(formHeld) < 0) {
+    throw new Error("තෝරාගත් සේවා තොරතුරු වලංගු නැත.");
+  }
+  const sheet = getDatabase_().getSheetByName("යුආඋ 01 පත්");
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0];
+  const col = {};
+  headers.forEach(function(h, i) { col[String(h)] = i + 1; });
+  const regCol = col["රෙජි අංකය"];
+  const rowIndex = values.findIndex(function(row, i) {
+    return i > 0 && String(row[regCol - 1] || "").trim().toLowerCase() === regNo.toLowerCase();
+  });
+  if (rowIndex < 1) throw new Error("මෙම රෙජි අංකය ලියාපදිංචියේ හමු නොවීය.");
+  const rowNumber = rowIndex + 1;
+  sheet.getRange(rowNumber, col["සේවය කරන ස්ථානය"]).setValue(servicePlace);
+  sheet.getRange(rowNumber, col["සේවයේ තත්ත්වය"]).setValue(serviceStatus);
+  sheet.getRange(rowNumber, col["ඒකකය තුළ ඇති/නැති"]).setValue(formHeld);
+  if (col["අවසන් යාවත්කාලීනය"]) sheet.getRange(rowNumber, col["අවසන් යාවත්කාලීනය"]).setValue(new Date());
+  SpreadsheetApp.flush();
+  return { success: true, regNo: regNo };
 }
 
 /** Look up a soldier's registered rank and name by registration number. */
