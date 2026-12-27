@@ -247,7 +247,7 @@ function q03PostApi(action, params, onSuccess, onError){
   const data=event.data;
   if(!data||data.token!==token||!data.result)return;
   finished=true;clearTimeout(timer);cleanup();
-  if(data.result.success){if(onSuccess)onSuccess(data.result.data||{});}
+  if(data.result.success){if(onSuccess)onSuccess(data.result);}
   else if(onError)onError(new Error(data.result.error||'යාවත්කාලීන කිරීම අසාර්ථකයි.'));
  };
  window.addEventListener('message',receive);
