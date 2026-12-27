@@ -332,12 +332,12 @@ function bulkItemRowHtml(n){
 function addBulkItemRow(){const host=document.getElementById('bulkItemRows');if(host)host.insertAdjacentHTML('beforeend',bulkItemRowHtml(host.querySelectorAll('.bulk-item-row').length+1));}
 function loadReceiptClothingTypes(){
  const select=document.getElementById('receiptClothingType');if(!select)return;
- select.innerHTML='<option value="">රෙදිපිළි වර්ග ලබාගනිමින්...</option>';
- q03CallApi('clothingTypeOptions',{},function(rows){
+ select.innerHTML='<option value="">ඉල්ලුම් කළ රෙදිපිළි වර්ග ලබාගනිමින්...</option>';
+ q03CallApi('requestedClothingTypeOptions',{},function(rows){
   const options=(rows||[]).map(x=>'<option value="'+escapeHtml(x.clothingType)+'">'+escapeHtml(x.clothingType)+'</option>').join('');
-  select.innerHTML='<option value="">රෙදිපිළි වර්ගයක් තෝරන්න</option>'+options;
-  if(!rows||!rows.length)select.innerHTML='<option value="">සක්‍රීය රෙදිපිළි වර්ග නොමැත</option>';
- },function(e){select.innerHTML='<option value="">ලැයිස්තුව ලබාගත නොහැක</option>';alert('රෙදිපිළි වර්ග ලබාගැනීමට නොහැකි විය: '+e.message);});
+  select.innerHTML='<option value="">ඉල්ලුම් කළ රෙදිපිළි වර්ගයක් තෝරන්න</option>'+options;
+  if(!rows||!rows.length)select.innerHTML='<option value="">තවම ඉල්ලුම් කළ රෙදිපිළි වර්ග නොමැත</option>';
+ },function(e){select.innerHTML='<option value="">ඉල්ලීම් ලැයිස්තුව ලබාගත නොහැක</option>';alert('ඉල්ලුම් කළ රෙදිපිළි වර්ග ලබාගැනීමට නොහැකි විය: '+e.message);});
 }
 
 function loadBulkRequestHistory(){const body=document.getElementById('bulkRequestHistory');if(!body)return;q03CallApi('bulkRequestHistory',{},function(rows){if(!rows.length){body.innerHTML='<tr><td class="empty-row" colspan="5">තවම තොග ඉල්ලීම් නැත.</td></tr>';return;}body.innerHTML=rows.map(r=>'<tr><td>'+escapeHtml(r.requestNo)+'</td><td>'+escapeHtml(r.date)+'</td><td>'+escapeHtml(r.location)+'</td><td>'+escapeHtml(r.items)+'</td><td>'+escapeHtml(r.status)+'</td></tr>').join('');},function(e){body.innerHTML='<tr><td class="empty-row" colspan="5">'+escapeHtml(e.message)+'</td></tr>';});}
