@@ -491,14 +491,16 @@ function submitSelectedRqRecommendations(){
   .filter(i=>Number.isInteger(i));
  const rows=window.q03RqRows||[];
  if(!selected.length){alert('පළමුව නිර්දේශ කිරීමට අවශ්‍ය ඉල්ලීම් ඉදිරියේ ටික් සලකුණ යොදන්න.');return;}
- const tasks=selected.map(i=>{
+ const tasks=[];
+ for(const i of selected){
   const r=rows[i];const qtyInput=document.getElementById('rqQty_'+i);
   const qty=qtyInput?Number(qtyInput.value):0;
   if(!r||!Number.isInteger(qty)||qty<1||qty>Number(r.quantity)){
-   throw new Error('නිවැරදි නිර්දේශිත ප්‍රමාණයක් ඇතුළත් කරන්න: '+(r?r.regNo+' / '+r.clothingType:'තෝරාගත් පේළිය'));
+   alert('නිවැරදි නිර්දේශිත ප්‍රමාණයක් ඇතුළත් කරන්න: '+(r?r.regNo+' / '+r.clothingType:'තෝරාගත් පේළිය'));
+   return;
   }
-  return {r:r,qty:qty};
- });
+  tasks.push({r:r,qty:qty});
+ }
  let officer=prompt('RQ නිර්දේශය සටහන් කරන නිලධාරියාගේ නම:');
  if(!officer)return;
  const button=document.querySelector('#moduleContent button[onclick="submitSelectedRqRecommendations()"]');
