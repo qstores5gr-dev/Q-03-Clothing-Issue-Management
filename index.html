@@ -99,7 +99,7 @@ main{padding:28px 34px 42px;min-width:0}.topbar{display:flex;justify-content:spa
 @media(max-width:600px){.form-grid{grid-template-columns:1fr}.module-head{display:block}.module-actions{margin-top:13px}.module-card{padding:15px}.module-head h2{font-size:23px}}
 
 
-.voucher-tools p{color:var(--muted);font-size:13px}.voucher-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}.voucher-page{position:relative;width:min(100%,850px);margin:18px auto;background:#fff;box-shadow:0 8px 28px #0005;line-height:0}.voucher-page canvas{display:block;width:100%;height:auto}.voucher-fields{position:absolute;inset:0;line-height:normal}.voucher-field{position:absolute;min-width:0;min-height:0;margin:0;padding:0 2px;border:1px dashed #8aa2b9;background:#ffffff22;color:#111;font:12px Arial,sans-serif;outline:none;border-radius:0}.voucher-field:focus{background:#e9f4ff88;border:1px solid #2878c8;z-index:2}.voucher-field.cell{padding:0 1px;text-align:center;font-size:10px}.voucher-field.small{font-size:10px}.voucher-field.multi{resize:none;overflow:hidden}.voucher-status-error{color:#ff9a9a}
+.voucher-tools p{color:var(--muted);font-size:13px}.voucher-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}.voucher-page{position:relative;width:min(100%,850px);margin:18px auto;background:#fff;box-shadow:0 8px 28px #0005;line-height:0}.voucher-page canvas{display:block;width:100%;height:auto}.voucher-fields{position:absolute;inset:0;line-height:normal}.voucher-field{position:absolute;min-width:0;min-height:0;margin:0;padding:0 2px;border:1px solid transparent;background:transparent;color:#111;font:12px Arial,sans-serif;outline:none;border-radius:0}.voucher-field:focus{background:#e9f4ff88;border:1px solid #2878c8;z-index:2}.voucher-field.cell{padding:0 1px;text-align:center;font-size:10px}.voucher-field.small{font-size:10px}.voucher-field.multi{resize:none;overflow:hidden}.voucher-status-error{color:#ff9a9a}
 @media print{@page{size:letter portrait;margin:0}body.voucher-printing *{visibility:hidden!important}body.voucher-printing #moduleContent,body.voucher-printing #moduleContent *{visibility:visible!important}body.voucher-printing .voucher-tools>h3,body.voucher-printing .voucher-tools>p,body.voucher-printing .voucher-toolbar,body.voucher-printing #voucherStatus{display:none!important}body.voucher-printing .voucher-tools{position:absolute!important;left:0!important;top:0!important;width:8.5in!important;margin:0!important;padding:0!important;border:0!important;background:white!important;box-shadow:none!important}body.voucher-printing .voucher-page{display:block!important;visibility:visible!important;width:8.5in!important;height:11in!important;margin:0!important;box-shadow:none!important}body.voucher-printing .voucher-page canvas{width:8.5in!important;height:11in!important}body.voucher-printing .voucher-field{border:0!important;background:transparent!important;color:#000!important;font:8pt Arial,sans-serif!important;padding:0 1px!important}body.voucher-printing .voucher-field.cell{font-size:7pt!important}}
 @media(max-width:700px){.voucher-page{width:100%}.voucher-field{font-size:8px}.voucher-field.cell{font-size:7px}}
 </style>
@@ -578,8 +578,8 @@ function buildVoucherFields(){
  // Issue voucher number/date and receipt voucher number/date.
  add(164,111,258,15);
  add(164,132,258,15);
- add(435,111,278,15);
- add(435,132,278,15);
+ add(536,111,169,15);
+ add(536,132,169,15);
 
  // Issued by / Issued to.
  add(129,178,99,16);
@@ -600,12 +600,12 @@ function buildVoucherFields(){
  }
 
  // Signature lines.
- add(74,678,180,15,'small');
- add(300,678,198,15,'small');
- add(528,678,182,15,'small');
+ add(74,684,180,15,'small');
+ add(300,684,198,15,'small');
+ add(528,684,182,15,'small');
 
  // Five detail lines under each signature block.
- const detailY=[766,785,803,822,840];
+ const detailY=[773,791,808,826,844];
  for(const y of detailY){
   add(135,y,133,15,'small');
   add(364,y,132,15,'small');
