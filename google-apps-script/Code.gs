@@ -452,6 +452,41 @@ function getClothingIssueRequestHistory() {
   });
 }
 
+
+/** Unit-level bulk clothing requisitions; kept separate from individual soldier issue requests. */
+function ensureBulkRequestSheet_() {
+  const ss=getDatabase_(),name="තොග රෙදිපිළි ඉල්ලුම්";
+  let sheet=ss.getSheetByName(name);
+  const headers=["ඉල්ලුම් අංකය","දිනය","ඉල්ලුම් කරන ස්ථානය","රෙදිපිළි වර්ගය","ඉල්ලූ ප්‍රමාණය","තත්ත්වය","සටහන්","ඇතුළත් කළ දිනය"];
+  if(!sheet)sheet=ss.insertSheet(name);
+  if(sheet.getLastRow()===0){sheet.getRange(1,1,1,headers.length).setValues([headers]);sheet.setFrozenRows(1);sheet.getRange(1,1,1,headers.length).setFontWeight("bold").setFontColor("#FFFFFF").setBackground("#14243D").setWrap(true);}
+  return sheet;
+}
+function saveBulkClothingRequest_(params) {
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try {
+    const location=String(params.location||"").trim(),date=String(params.date||"").trim(),notes=String(params.notes||"").trim();
+    if(!location||!date)throw new Error("ඉල්ලුම් දිනය සහ ඉල්ලුම් කරන ස්ථානය අවශ්‍යයි.");
+    let items;try{items=JSON.parse(String(params.items||"[]"));}catch(e){throw new Error("රෙදිපිළි ලැයිස්තුව කියවිය නොහැක.");}
+    if(!Array.isArray(items)||items.length<1||items.length>10)throw new Error("රෙදිපිළි වර්ග 1 සිට 10 දක්වා ඇතුළත් කරන්න.");
+    const clean=items.map(function(x){const type=String(x.clothingType||"").trim(),qty=Number(x.quantity);if(!type||!Number.isInteger(qty)||qty<1)throw new Error("සෑම රෙදිපිළි වර්ගයකටම නිවැරදි ප්‍රමාණයක් ඇතුළත් කරන්න.");return {type:type,qty:qty};});
+    const sheet=ensureBulkRequestSheet_(),now=new Date();
+    const requestNo="BULK-"+Utilities.formatDate(now,Session.getScriptTimeZone(),"yyyyMMdd-HHmmss")+"-"+Utilities.getUuid().substring(0,4).toUpperCase();
+    sheet.getRange(sheet.getLastRow()+1,1,clean.length,8).setValues(clean.map(function(x){return [requestNo,new Date(date+"T00:00:00"),location,x.type,x.qty,"RQ වෙත යවා ඇත",notes,now];}));
+    SpreadsheetApp.flush();return {success:true,requestNo:requestNo,itemCount:clean.length};
+  } finally {lock.releaseLock();}
+}
+function getBulkClothingRequestHistory() {
+  const values=ensureBulkRequestSheet_().getDataRange().getValues();if(values.length<2)return [];
+  const h=values[0],groups={};
+  values.slice(1).filter(function(r){return r[0];}).reverse().forEach(function(r){
+    const o={};h.forEach(function(k,i){o[k]=r[i];});const no=String(o["ඉල්ලුම් අංකය"]);
+    if(!groups[no])groups[no]={requestNo:no,date:o["දිනය"] instanceof Date?Utilities.formatDate(o["දිනය"],Session.getScriptTimeZone(),"dd/MM/yyyy"):String(o["දිනය"]),location:o["ඉල්ලුම් කරන ස්ථානය"],items:[],status:o["තත්ත්වය"]};
+    groups[no].items.push(String(o["රෙදිපිළි වර්ගය"]||"")+" – "+String(o["ඉල්ලූ ප්‍රමාණය"]||""));
+  });
+  return Object.keys(groups).map(function(k){return groups[k];});
+}
+
 function doPost(e) {
   const params = (e && e.parameter) || {};
   const token = String(params.token || "");
