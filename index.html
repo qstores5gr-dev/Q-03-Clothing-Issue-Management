@@ -318,6 +318,7 @@ function chooseSoldierSuggestion(index){
  const form=document.getElementById('multiIssueForm');
  form.querySelector('[name="rank"]').value=soldier.rank||'';
  form.querySelector('[name="name"]').value=soldier.name||'';
+ const whatsappInput=form.querySelector('[name="whatsapp"]');if(whatsappInput)whatsappInput.value=soldier.whatsapp||'';
  document.getElementById('soldierSuggestions').hidden=true;
 }
 
@@ -643,6 +644,7 @@ function renderModule(page){
    '<div class="field soldier-reg-field"><label>රෙජි අංකය *</label><input name="regNo" id="issueRegNo" type="text" placeholder="රෙජි අංකයේ කොටසක් ඇතුළත් කරන්න..." autocomplete="off" required oninput="searchSoldierSuggestions(this.value)" onkeydown="handleSoldierSearchKey(event)"><div id="soldierSuggestions" class="suggestion-list" hidden></div><small>සම්පූර්ණ අංකය අවශ්‍ය නැහැ. අංකයේ කොටසක් ටයිප් කළත් ගැළපෙන සෙබළුන් පෙන්වයි.</small></div>'+
    field('නිලය','rank','text','',true)+
    field('නම','name','text','',true)+
+   field('WhatsApp අංකය','whatsapp','tel','අංකය ඇතුළත් කරන්න',false)+
    '</div><div class="module-card" style="margin:18px 0 0;padding:16px;background:#0a1a2c"><h3 style="font-size:18px">නිකුත් කිරීමට ඉල්ලන රෙදිපිළි</h3><div id="issueItemRows">'+issueItemRowHtml(1)+'</div>'+
    '<div class="form-footer" style="justify-content:flex-start"><button class="action-btn secondary" type="button" onclick="addIssueItemRow()">＋ තවත් රෙදිපිළි වර්ගයක් එකතු කරන්න</button></div></div>'+
    '<div class="form-footer"><button class="action-btn" type="submit">RQ වෙත යවන්න</button></div></form></section>'+
@@ -709,7 +711,8 @@ function renderModule(page){
    if(!regNo||!rank||!name){alert('ලියාපදිංචි සෙබළෙකු තෝරා රෙජි අංකය, නිලය සහ නම තහවුරු කරන්න.');return;}
    const submit=f.querySelector('button[type="submit"]');
    if(submit){submit.disabled=true;submit.textContent='Google Sheet වෙත සුරකිමින්...';}
-   q03PostApi('submitClothingRequest',{regNo:regNo,rank:rank,name:name,items:JSON.stringify(items)},function(result){
+   const whatsapp=(f.querySelector('[name="whatsapp"]')?.value||'').trim();
+   q03PostApi('submitClothingRequest',{regNo:regNo,rank:rank,name:name,whatsapp:whatsapp,items:JSON.stringify(items)},function(result){
     alert('සෙබළාගේ රෙදිපිළි නිකුත් කිරීමේ ඉල්ලීම Google Sheet එකේ සුරැකී RQ වෙත යොමු කළා.\\nඉල්ලුම් අංකය: '+result.requestNo+'\\nඇතුළත් කළ රෙදිපිළි පේළි: '+result.itemCount);
     renderModule('issueRequests');
    },function(error){
