@@ -307,6 +307,8 @@ function doGet(e) {
       result = { success: true, data: getRequestedClothingTypeOptions() };
     } else if (action === "availableClothingTypes") {
       result = { success: true, data: getAvailableClothingTypes() };
+    } else if (action === "clothingReceiptHistory") {
+      result = { success: true, data: getClothingReceiptHistory() };
     } else if (action === "bulkRequestHistory") {
       result = { success: true, data: getBulkClothingRequestHistory() };
     } else if (action === "issueRequestHistory") {
@@ -534,6 +536,28 @@ function saveBulkClothingRequest_(params) {
     sheet.getRange(sheet.getLastRow()+1,1,clean.length,8).setValues(clean.map(function(x){return [requestNo,new Date(date+"T00:00:00"),location,x.type,x.qty,"සටහන් කර ඇත",notes,now];}));
     SpreadsheetApp.flush();return {success:true,requestNo:requestNo,itemCount:clean.length};
   } finally {lock.releaseLock();}
+}
+
+function getClothingReceiptHistory() {
+  const sheet=getDatabase_().getSheetByName("රෙදිපිළි ලැබීම්");
+  if(!sheet) throw new Error("රෙදිපිළි ලැබීම් පත්‍රය හමු නොවීය.");
+  const values=sheet.getDataRange().getValues();
+  if(values.length<2) return [];
+  const col=headerMap_(values[0]);
+  const required=["ලැබීම් අංකය","දිනය","රෙදිපිළි වර්ගය","ඉල්ලුම් කළ ප්‍රමාණය","සැබෑවට ලැබුණු ප්‍රමාණය","ලැබුණු ප්‍රමාණයෙන් තොගයට එක්කළ ප්‍රමාණය"];
+  const missing=required.filter(function(h){return col[h]===undefined;});
+  if(missing.length) throw new Error("ලැබීම් පත්‍රයේ අවශ්‍ය තීරු නොමැත: "+missing.join(", "));
+  return values.slice(1).filter(function(row){return String(row[col["ලැබීම් අංකය"]]||"").trim();}).reverse().map(function(row){
+    const d=row[col["දිනය"]];
+    return {
+      receiptNo:String(row[col["ලැබීම් අංකය"]]||""),
+      date:d instanceof Date?Utilities.formatDate(d,Session.getScriptTimeZone(),"dd/MM/yyyy"):String(d||""),
+      clothingType:String(row[col["රෙදිපිළි වර්ගය"]]||""),
+      orderedQty:Number(row[col["ඉල්ලුම් කළ ප්‍රමාණය"]])||0,
+      receivedQty:Number(row[col["සැබෑවට ලැබුණු ප්‍රමාණය"]])||0,
+      stockQty:Number(row[col["ලැබුණු ප්‍රමාණයෙන් තොගයට එක්කළ ප්‍රමාණය"]])||0
+    };
+  });
 }
 
 function getBulkClothingRequestHistory() {
