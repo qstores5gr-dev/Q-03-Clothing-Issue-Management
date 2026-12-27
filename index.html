@@ -322,7 +322,8 @@ function renderModule(page){
   html='<div class="module-note">මෙහි පෙන්වන්නේ QM විසින් අනුමත කළ සියලුම රෙදිපිළි ඉල්ලීම් පමණි. එක් එක් අනුමත ඉල්ලීම සඳහා WhatsApp මඟින් සෙබළාට දැනුම් දී, ඔහු ගබඩාවට පැමිණ රෙදිපිළි භාරගත් පසුව පමණක් “නිකුත් කළෙමි” බට්න් එක ඔබන්න. WhatsApp පණිවිඩය යැවීමෙන් තොගය අඩු නොවේ.</div>'+
    '<section class="module-card"><h3>QM අනුමත කළ රෙදිපිළි ඉල්ලීම්</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','අනුමත ප්‍රමාණය','WhatsApp','නිකුත් කිරීම'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody><tr><td class="empty-row" colspan="9">QM විසින් අනුමත කළ ඉල්ලීම් Google Sheet සමඟ සම්බන්ධ කළ පසු සියලුම අනුමත ඉල්ලීම් මෙහි වෙන වෙනම පෙන්වනු ඇත. එක් එක් පේළියේ WhatsApp සහ “නිකුත් කළෙමි” ක්‍රියාකාරකම් ලබාදේ.</td></tr></tbody></table></div></section>';
  }
- host.innerHTML=html;\n if(page==='issueRequests')loadAvailableClothingTypes();
+ host.innerHTML=html;
+ if(page==='issueRequests')loadAvailableClothingTypes();
  host.querySelectorAll('form.module-form').forEach(f=>f.addEventListener('submit',e=>{
   e.preventDefault();
   if(f.id==='multiIssueForm'){
