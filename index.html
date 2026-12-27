@@ -322,10 +322,11 @@ function chooseSoldierSuggestion(index){
 }
 
 function bulkItemRowHtml(n){
+ const no=String(n).padStart(2,'0');
  return '<div class="form-grid bulk-item-row" style="margin:8px 0;padding:12px;border:1px solid #29435e;border-radius:10px;grid-template-columns:minmax(0,2fr) minmax(120px,1fr) auto">'+
- '<div class="field"><label>රෙදිපිළි වර්ගය</label><input name="bulkClothingType[]" type="text" placeholder="රෙදිපිළි වර්ගය" '+(n===1?'required':'')+'></div>'+
- '<div class="field"><label>ප්‍රමාණය</label><input name="bulkQuantity[]" type="number" min="1" step="1" placeholder="ප්‍රමාණය"></div>'+
- (n>1?'<div class="field"><label> </label><button type="button" class="action-btn secondary" onclick="this.closest(\'.bulk-item-row\').remove()">− ඉවත් කරන්න</button></div>':'')+
+ '<div class="field"><label>රෙදිපිළි වර්ගය '+no+(n===1?' *':'')+'</label><input name="bulkClothingType[]" type="text" placeholder="රෙදිපිළි වර්ගය" '+(n===1?'required':'')+'></div>'+
+ '<div class="field"><label>ප්‍රමාණය '+no+(n===1?' *':'')+'</label><input name="bulkQuantity[]" type="number" min="1" step="1" placeholder="ප්‍රමාණය" '+(n===1?'required':'')+'></div>'+
+ (n>1?'<div class="field"><label> </label><button type="button" class="action-btn secondary" onclick="this.closest(\\'.bulk-item-row\\').remove()">− ඉවත් කරන්න</button></div>':'')+
  '</div>';
 }
 function addBulkItemRow(){const host=document.getElementById('bulkItemRows');if(host)host.insertAdjacentHTML('beforeend',bulkItemRowHtml(host.querySelectorAll('.bulk-item-row').length+1));}
@@ -456,8 +457,7 @@ function renderModule(page){
    '<section class="module-card"><h3>ලියාපදිස්චි සෙබළුන්</h3><div class="search-row"><input id="soldierRegisterSearch" type="search" placeholder="රෙජි අංකය / නම සොයන්න..." oninput="filterSoldierRegister(this.value)"><span id="soldierRegisterCount">දත්ත ලබාගනිමින්...</span><button class="action-btn secondary" type="button" onclick="loadSoldierRegister()">↻ යාවත්කාලීන කරන්න</button></div><div class="table-wrap"><table class="data-table" style="min-width:1120px"><thead><tr><th>රෙජි අංකය</th><th>නිලය</th><th>නම</th><th>WhatsApp අංකය</th><th>සේවය කරන ස්ථානය</th><th>සේවයේ තත්ත්වය</th><th>යුආඋ 01 පත්</th><th>ක්‍රියාව</th></tr></thead><tbody id="soldierRegisterBody"><tr><td class="empty-row" colspan="8">Google Sheet වෙතින් දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
  }else if(page==='requests'){
   let bulkFields=field('ඉල්ලුම් දිනය','date','date','',true)+field('ඉල්ලුම් කරන ස්ථානය / අංශය','location','text','',true)+
-   '<div class="field" style="grid-column:1/-1"><label>අවශ්‍ය රෙදිපිළි වර්ග සහ ප්‍රමාණ *</label><div id="bulkItemRows">'+bulkItemRowHtml(1)+'</div><button class="action-btn secondary" type="button" style="margin-top:10px" onclick="addBulkItemRow()">＋ රෙදිපිළි වර්ගයක් එක් කරන්න</button></div>'+
-   field('සටහන්','notes','textarea');
+   '<div class="field" style="grid-column:1/-1"><div id="bulkItemRows">'+bulkItemRowHtml(1)+'</div><button class="action-btn secondary" type="button" style="margin-top:10px" onclick="addBulkItemRow()">＋ රෙදිපිළි වර්ගයක් එක් කරන්න</button></div>';
   html='<div class="module-note">මෙය ඒකකය සඳහා තොග වශයෙන් කරන ඉල්ලීමකි. සෙබළුන්ගේ රෙජි අංක හෝ පුද්ගලික විස්තර ඇතුළත් නොකරන්න. අවශ්‍ය රෙදිපිළි වර්ග සහ ප්‍රමාණ පේළි ලෙස එක් කර RQ වෙත යවන්න.</div>'+formCard('නව තොග රෙදිපිළි ඉල්ලීම',bulkFields,'RQ වෙත තොග ඉල්ලීම යවන්න')+'<section class="module-card"><h3>තොග ඉල්ලීම් ඉතිහාසය</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>ඉල්ලුම් අංකය</th><th>දිනය</th><th>ඉල්ලුම් කරන ස්ථානය</th><th>රෙදිපිළි වර්ග සහ ප්‍රමාණ</th><th>තත්ත්වය</th></tr></thead><tbody id="bulkRequestHistory"><tr><td class="empty-row" colspan="5">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
  }else if(page==='receipts'){
   html='<div class="module-note">සැබෑවට ලැබුණු සම්පූර්ණ ප්‍රමාණය ලැබීම් කාණ්ඩයක් ලෙස තොගයට එක්වේ. ඉල්ලූ ප්‍රමාණය සහ ලැබුණු ප්‍රමාණය වෙන වෙනම සටහන් වේ.</div>'+
