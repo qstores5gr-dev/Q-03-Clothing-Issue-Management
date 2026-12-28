@@ -721,17 +721,25 @@ function getBulkReceiptRequestOptions() {
   const col = headerMap_(headers);
   const required = ["ඉල්ලුම් අංකය", "දිනය", "රෙදිපිළි වර්ගය", "ඉල්ලූ ප්‍රමාණය"];
   required.forEach(function(h) { if (col[h] == null) throw new Error("තොග ඉල්ලීම් පත්‍රයේ '"+h+"' තීරුව හමු නොවීය."); });
-  return values.slice(1).filter(function(row) {
-    return String(row[col["ඉල්ලුම් අංකය"]] || "").trim() && String(row[col["රෙදිපිළි වර්ගය"]] || "").trim();
-  }).map(function(row) {
+
+  // Keep the newest sheet entry first, regardless of the user-entered requisition date/number.
+  return values.slice(1).map(function(row, index) {
     const date = row[col["දිනය"]];
     return {
-      requestNo: String(row[col["ඉල්ලුම් අංකය"]]).trim(),
+      rowOrder: index + 2,
+      requestNo: String(row[col["ඉල්ලුම් අංකය"]] || "").trim(),
       date: date instanceof Date ? Utilities.formatDate(date, Session.getScriptTimeZone(), "dd/MM/yyyy") : String(date || ""),
       clothingType: String(row[col["රෙදිපිළි වර්ගය"]] || "").trim(),
       requestedQty: Number(row[col["ඉල්ලූ ප්‍රමාණය"]]) || 0
     };
-  }).reverse();
+  }).filter(function(item) {
+    return item.requestNo && item.clothingType;
+  }).sort(function(a, b) {
+    return b.rowOrder - a.rowOrder;
+  }).map(function(item) {
+    delete item.rowOrder;
+    return item;
+  });
 }
 
 function getRequestedClothingTypeOptions() {
