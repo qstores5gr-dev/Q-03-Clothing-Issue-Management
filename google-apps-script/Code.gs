@@ -567,13 +567,14 @@ function saveClothingReceipt_(params) {
 function saveBulkClothingRequest_(params) {
   const lock=LockService.getScriptLock();lock.waitLock(30000);
   try {
-    const location=String(params.location||"").trim(),date=String(params.date||"").trim(),notes=String(params.notes||"").trim();
-    if(!location||!date)throw new Error("ඉල්ලුම් දිනය සහ ඉල්ලුම් කරන ස්ථානය අවශ්‍යයි.");
+    const requestNo=String(params.requestNo||"").trim(),location=String(params.location||"").trim(),date=String(params.date||"").trim(),notes=String(params.notes||"").trim();
+    if(!requestNo||!location||!date)throw new Error("ඉල්ලුම් අංකය, දිනය සහ ඉල්ලුම් කරන ස්ථානය අවශ්‍යයි.");
+    if(requestNo.length>100)throw new Error("ඉල්ලුම් අංකය අක්ෂර 100කට වඩා දිගු විය නොහැක.");
     let items;try{items=JSON.parse(String(params.items||"[]"));}catch(e){throw new Error("රෙදිපිළි ලැයිස්තුව කියවිය නොහැක.");}
     if(!Array.isArray(items)||items.length<1||items.length>10)throw new Error("රෙදිපිළි වර්ග 1 සිට 10 දක්වා ඇතුළත් කරන්න.");
     const clean=items.map(function(x){const type=String(x.clothingType||"").trim(),qty=Number(x.quantity);if(!type||!Number.isInteger(qty)||qty<1)throw new Error("සෑම රෙදිපිළි වර්ගයකටම නිවැරදි ප්‍රමාණයක් ඇතුළත් කරන්න.");return {type:type,qty:qty};});
-    const sheet=ensureBulkRequestSheet_(),now=new Date();
-    const requestNo="BULK-"+Utilities.formatDate(now,Session.getScriptTimeZone(),"yyyyMMdd-HHmmss")+"-"+Utilities.getUuid().substring(0,4).toUpperCase();
+    const sheet=ensureBulkRequestSheet_(),now=new Date(),existing=sheet.getLastRow()>1?sheet.getRange(2,1,sheet.getLastRow()-1,1).getDisplayValues().flat():[];
+    if(existing.some(function(value){return String(value).trim().toLowerCase()===requestNo.toLowerCase();}))throw new Error("මෙම ඉල්ලුම් අංකය දැනටමත් සටහන් කර ඇත. වෙනත් අංකයක් ඇතුළත් කරන්න.");
     sheet.getRange(sheet.getLastRow()+1,1,clean.length,8).setValues(clean.map(function(x){return [requestNo,new Date(date+"T00:00:00"),location,x.type,x.qty,"සටහන් කර ඇත",notes,now];}));
     SpreadsheetApp.flush();return {success:true,requestNo:requestNo,itemCount:clean.length};
   } finally {lock.releaseLock();}
