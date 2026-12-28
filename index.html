@@ -580,6 +580,11 @@ function loadLedger2ReturnHistory(){
  body.innerHTML='<tr><td class="empty-row" colspan="7">භාරගැනීම් ඉතිහාසය ලබාගනිමින්...</td></tr>';
  q03CallApi('ledger2ReturnHistory',{},rows=>{if(!rows.length){body.innerHTML='<tr><td class="empty-row" colspan="7">තවම රෙදිපිළි II භාරගැනීම් නැත.</td></tr>';return;}body.innerHTML=rows.map(r=>'<tr><td>'+escapeHtml(r.returnNo)+'</td><td>'+escapeHtml(r.date)+'</td><td>'+escapeHtml(r.regNo)+'</td><td>'+escapeHtml(r.rank)+'</td><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.itemType)+'</td><td>'+escapeHtml(r.quantity)+'</td></tr>').join('');},e=>body.innerHTML='<tr><td class="empty-row" colspan="7">'+escapeHtml(e.message)+'</td></tr>');
 }
+function loadLedger3ReturnHistory(){
+ const body=document.getElementById('ledger3HistoryBody');if(!body)return;
+ body.innerHTML='<tr><td class="empty-row" colspan="7">භාරගැනීම් ඉතිහාසය ලබාගනිමින්...</td></tr>';
+ q03CallApi('ledger3ReturnHistory',{},rows=>{if(!rows.length){body.innerHTML='<tr><td class="empty-row" colspan="7">තවම රෙදිපිළි III භාරගැනීම් නැත.</td></tr>';return;}body.innerHTML=rows.map(r=>'<tr><td>'+escapeHtml(r.returnNo)+'</td><td>'+escapeHtml(r.date)+'</td><td>'+escapeHtml(r.regNo)+'</td><td>'+escapeHtml(r.rank)+'</td><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.itemType)+'</td><td>'+escapeHtml(r.quantity)+'</td></tr>').join('');},e=>body.innerHTML='<tr><td class="empty-row" colspan="7">'+escapeHtml(e.message)+'</td></tr>');
+}
 function loadIssueRequestHistory(){
  const b=document.getElementById('issueRequestHistory');if(!b)return;
  q03CallApi('issueRequestHistory',{},r=>{b.innerHTML=r.length?r.map(x=>'<tr><td>'+escapeHtml(x.requestNo)+'</td><td>'+escapeHtml(x.date)+'</td><td>'+escapeHtml(x.regNo)+'</td><td>'+escapeHtml(x.rank)+'</td><td>'+escapeHtml(x.name)+'</td><td>'+escapeHtml(x.clothingType)+'</td><td>'+escapeHtml(x.quantity)+'</td><td>'+escapeHtml(x.status)+'</td><td>'+escapeHtml(x.qmStatus)+'</td></tr>').join(''):'<tr><td class="empty-row" colspan="9">තවම ඉල්ලීම් නැත.</td></tr>';},e=>b.innerHTML='<tr><td class="empty-row" colspan="9">'+escapeHtml(e.message)+'</td></tr>');
@@ -676,11 +681,11 @@ function renderModule(page){
   const is2=page==='ledger2';
   const soldierFields=is2
    ? '<div class="field soldier-reg-field"><label>සෙබළාගේ රෙජි අංකය *</label><input id="ledger2RegNo" name="regNo" type="text" placeholder="රෙජි අංකයේ කොටසක් ඇතුළත් කරන්න..." autocomplete="off" required oninput="searchSoldierSuggestionsFor(this.value,\'ledger2RegNo\',\'ledger2Suggestions\',\'ledger2Form\')" onkeydown="handleSoldierSearchKeyFor(event,\'ledger2Suggestions\',\'ledger2RegNo\',\'ledger2Form\')"><div id="ledger2Suggestions" class="suggestion-list" hidden></div><small>රෙජි අංකයේ කොටසක් ටයිප් කළ විට ගැළපෙන සෙබළුන් පෙන්වයි.</small></div>'+field('නිලය','rank','text','',true)+field('නම','name','text','',true)
-   : field('සෙබළාගේ රෙජි අංකය','regNo','text','',true)+field('නිලය','rank','text','',true)+field('නම','name','text','',true);
+   : '<div class="field soldier-reg-field"><label>සෙබළාගේ රෙජි අංකය *</label><input id="ledger3RegNo" name="regNo" type="text" placeholder="රෙජි අංකයේ කොටසක් ඇතුළත් කරන්න..." autocomplete="off" required oninput="searchSoldierSuggestionsFor(this.value,\'ledger3RegNo\',\'ledger3Suggestions\',\'ledger3Form\')" onkeydown="handleSoldierSearchKeyFor(event,\'ledger3Suggestions\',\'ledger3RegNo\',\'ledger3Form\')"><div id="ledger3Suggestions" class="suggestion-list" hidden></div><small>රෙජි අංකයේ කොටසක් ටයිප් කළ විට ගැළපෙන සෙබළුන් පෙන්වයි.</small></div>'+field('නිලය','rank','text','',true)+field('නම','name','text','',true);
   html='<section class="module-card"><h3>'+(is2?'රෙදිපිළි II භාරගැනීමක් ඇතුළත් කරන්න':'රෙදිපිළි III භාරගැනීමක් ඇතුළත් කරන්න')+'</h3><form id="'+(is2?'ledger2Form':'ledger3Form')+'" class="module-form"><div class="form-grid">'+
    '<div class="field"><label>දිනය *</label><input name="date" type="date" value="'+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Colombo'})+'" required></div>'+soldierFields+field(is2?'රෙදිපිළි වර්ගය':'භාණ්ඩ වර්ගය','itemType','text','',true)+field('ප්‍රමාණය','quantity','number','',true)+field('සටහන්','notes','textarea')+
    '</div><div class="form-footer"><button class="action-btn" type="submit">භාරගැනීම සුරකින්න</button></div></form></section>'+
-   (is2?'<section class="module-card"><h3>රෙදිපිළි II භාරගැනීම් ඉතිහාසය</h3><div class="search-row"><input type="search" placeholder="සෙවීම..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="loadLedger2ReturnHistory()">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['අංකය','දිනය','රෙජි අංකය','නිලය','නම','භාණ්ඩ වර්ගය','ප්‍රමාණය'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="ledger2HistoryBody"><tr><td class="empty-row" colspan="7">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>':tableCard('රෙදිපිළි III භාරගැනීම් ඉතිහාසය',['අංකය','දිනය','රෙජි අංකය','නිලය','නම','භාණ්ඩ වර්ගය','ප්‍රමාණය']));
+   '<section class="module-card"><h3>'+(is2?'රෙදිපිළි II':'රෙදිපිළි III')+' භාරගැනීම් ඉතිහාසය</h3><div class="search-row"><input type="search" placeholder="සෙවීම..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="'+(is2?'loadLedger2ReturnHistory()':'loadLedger3ReturnHistory()')+'">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['අංකය','දිනය','රෙජි අංකය','නිලය','නම','භාණ්ඩ වර්ගය','ප්‍රමාණය'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="'+(is2?'ledger2HistoryBody':'ledger3HistoryBody')+'"><tr><td class="empty-row" colspan="7">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
  }else if(page==='reports'){
   html='<div class="module-note">මෙහි පෙන්වන්නේ QM විසින් අනුමත කළ සෙබළුන්ගේ නිකුත් කිරීමේ ඉල්ලීම් පමණි. WhatsApp දැනුම්දීම අතින් යවන්න. සෙබළා සැබෑවට භාණ්ඩ ලබාගත් පසු පමණක් “නිකුත් කළෙමි” ඔබන්න. WhatsApp පණිවිඩය යැවීමෙන් තොගය අඩු නොවේ.</div>'+
    '<section class="module-card"><h3>QM අනුමත කළ රෙදිපිළි ඉල්ලීම්</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="loadApprovedIssueReports()">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','අනුමත ප්‍රමාණය','WhatsApp','නිකුත් කිරීම'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="approvedIssueBody"><tr><td class="empty-row" colspan="9">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
@@ -694,6 +699,7 @@ function renderModule(page){
 
  if(page==='issueRequests'){loadAvailableClothingTypes();loadIssueRequestHistory();}
  if(page==='ledger2')loadLedger2ReturnHistory();
+ if(page==='ledger3')loadLedger3ReturnHistory();
  if(page==='voucher02')initVoucher02();
  if(page==='soldiers')loadSoldierRegister();
  host.querySelectorAll('form.module-form').forEach(f=>f.addEventListener('submit',e=>{
@@ -709,12 +715,13 @@ function renderModule(page){
    if(!items.length){alert('අවම වශයෙන් එක් රෙදිපිළි වර්ගයක් සහ ප්‍රමාණයක් ඇතුළත් කරන්න.');return;}
    const submit=f.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Google Sheet වෙත සුරකිමින්...';
    q03PostApi('submitBulkClothingRequest',{date:f.querySelector('[name="date"]').value,location:f.querySelector('[name="location"]').value.trim(),notes:'',items:JSON.stringify(items)},function(result){alert('තොග ඉල්ලීම Google Sheet එකේ සටහන් කළා. ඉල්ලුම් අංකය: '+result.requestNo);renderModule('requests');},function(error){submit.disabled=false;submit.textContent='තොග ඉල්ලීම සටහන් කරන්න';alert('ඉල්ලීම සුරැකීමට නොහැකි විය: '+error.message);});
-  }else if(f.id==='ledger2Form'){
+  }else if(f.id==='ledger2Form'||f.id==='ledger3Form'){
+   const is2=f.id==='ledger2Form',page=is2?'ledger2':'ledger3',label=is2?'රෙදිපිළි II':'රෙදිපිළි III';
    const regNo=f.querySelector('[name="regNo"]').value.trim(),rank=f.querySelector('[name="rank"]').value.trim(),name=f.querySelector('[name="name"]').value.trim(),date=f.querySelector('[name="date"]').value,itemType=f.querySelector('[name="itemType"]').value.trim(),quantity=Number(f.querySelector('[name="quantity"]').value),notes=f.querySelector('[name="notes"]').value.trim();
    if(!regNo||!rank||!name){alert('කරුණාකර ලියාපදිංචි සෙබළෙකු තෝරා නිලය සහ නම තහවුරු කරන්න.');return;}
-   if(!date||!itemType||!Number.isInteger(quantity)||quantity<1){alert('දිනය, රෙදිපිළි වර්ගය සහ ධන පූර්ණ සංඛ්‍යා ප්‍රමාණයක් ඇතුළත් කරන්න.');return;}
+   if(!date||!itemType||!Number.isInteger(quantity)||quantity<1){alert('දිනය, භාණ්ඩ වර්ගය සහ ධන පූර්ණ සංඛ්‍යා ප්‍රමාණයක් ඇතුළත් කරන්න.');return;}
    const submit=f.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Google Sheet වෙත සුරකිමින්...';
-   q03PostApi('saveLedger2Return',{date:date,regNo:regNo,rank:rank,name:name,itemType:itemType,quantity:quantity,notes:notes},result=>{alert('රෙදිපිළි II භාරගැනීම Google Sheet එකේ සුරැකුණා.\\nඅංකය: '+result.returnNo);renderModule('ledger2');},error=>{submit.disabled=false;submit.textContent='භාරගැනීම සුරකින්න';alert('භාරගැනීම සුරැකීමට නොහැකි විය: '+error.message);});
+   q03PostApi(is2?'saveLedger2Return':'saveLedger3Return',{date:date,regNo:regNo,rank:rank,name:name,itemType:itemType,quantity:quantity,notes:notes},result=>{alert(label+' භාරගැනීම Google Sheet එකේ සුරැකුණා.\\nඅංකය: '+result.returnNo);renderModule(page);},error=>{submit.disabled=false;submit.textContent='භාරගැනීම සුරකින්න';alert('භාරගැනීම සුරැකීමට නොහැකි විය: '+error.message);});
   }else if(f.id==='multiIssueForm'){
    const rows=[...f.querySelectorAll('.issue-item-row')];
    if(!rows.length){alert('අවම වශයෙන් එක් රෙදිපිළි වර්ගයක් ඇතුළත් කරන්න.');return;}
