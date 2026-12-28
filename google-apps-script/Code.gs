@@ -295,6 +295,8 @@ function doGet(e) {
       result = { success: true, data: getClothingIssueRequestHistory() };
     } else if (action === "ledger2ReturnHistory") {
       result = { success: true, data: getLedger2ReturnHistory() };
+    } else if (action === "ledger3ReturnHistory") {
+      result = { success: true, data: getLedger3ReturnHistory() };
     } else if (action === "rqIssueQueue") {
       result = { success: true, data: getIssueWorkflowRows_("rq") };
     } else if (action === "qmIssueQueue") {
@@ -511,6 +513,28 @@ function getLedger2ReturnHistory() {
   return values.slice(1).filter(row=>String(row[col["භාරගත් අංකය"]]||"").trim()).reverse().map(row=>{const d=row[col["දිනය"]];return {returnNo:String(row[col["භාරගත් අංකය"]]||""),date:d instanceof Date?Utilities.formatDate(d,Session.getScriptTimeZone(),"dd/MM/yyyy"):String(d||""),regNo:String(row[col["රෙජි අංකය"]]||""),rank:String(row[col["නිලය"]]||""),name:String(row[col["නම"]]||""),itemType:String(row[col["රෙදිපිළි වර්ගය"]]||""),quantity:Number(row[col["ප්‍රමාණය"]])||0};});
 }
 
+function saveLedger3Return_(params) {
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try {
+    const dateText=String(params.date||"").trim(),regNo=String(params.regNo||"").trim(),rank=String(params.rank||"").trim(),name=String(params.name||"").trim(),itemType=String(params.itemType||"").trim(),quantity=Number(params.quantity),notes=String(params.notes||"").trim();
+    if(!dateText||!regNo||!rank||!name||!itemType||!Number.isInteger(quantity)||quantity<1)throw new Error("දිනය, සෙබළාගේ විස්තර, භාණ්ඩ වර්ගය සහ නිවැරදි ප්‍රමාණය ඇතුළත් කරන්න.");
+    const soldier=getSoldierByRegNo(regNo);if(!soldier)throw new Error("මෙම රෙජි අංකය යුආඋ 01 පත් ලියාපදිංචියේ හමු නොවීය.");
+    if(String(soldier.rank||"").trim()!==rank||String(soldier.name||"").trim()!==name)throw new Error("සෙබළාගේ නිලය සහ නම ලියාපදිංචි දත්ත සමඟ නොගැළපේ. නැවත සෙබළා තෝරන්න.");
+    const parts=dateText.split("-");if(parts.length!==3)throw new Error("දිනය නිවැරදිව ඇතුළත් කරන්න.");
+    const returnDate=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]));if(isNaN(returnDate.getTime())||returnDate.getFullYear()!==Number(parts[0])||returnDate.getMonth()!==Number(parts[1])-1||returnDate.getDate()!==Number(parts[2]))throw new Error("දිනය නිවැරදි නොවේ.");
+    const sheet=getDatabase_().getSheetByName("රෙදිපිළි III භාරගැනීම්");if(!sheet)throw new Error("රෙදිපිළි III භාරගැනීම් පත්‍රය හමු නොවීය.");
+    const headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getValues()[0].map(String),col=headerMap_(headers),required=["භාරගත් අංකය","දිනය","රෙජි අංකය","නිලය","නම","භාණ්ඩ වර්ගය","ප්‍රමාණය","සටහන්","ඇතුළත් කළේ"],missing=required.filter(h=>col[h]===undefined);if(missing.length)throw new Error("රෙදිපිළි III පත්‍රයේ අවශ්‍ය තීරු නොමැත: "+missing.join(", "));
+    const now=new Date(),returnNo="L3-"+Utilities.formatDate(now,Session.getScriptTimeZone(),"yyyyMMdd-HHmmss")+"-"+Utilities.getUuid().substring(0,4).toUpperCase(),row=new Array(headers.length).fill("");
+    row[col["භාරගත් අංකය"]]=returnNo;row[col["දිනය"]]=returnDate;row[col["රෙජි අංකය"]]=regNo;row[col["නිලය"]]=rank;row[col["නම"]]=name;row[col["භාණ්ඩ වර්ගය"]]=itemType;row[col["ප්‍රමාණය"]]=quantity;row[col["සටහන්"]]=notes;row[col["ඇතුළත් කළේ"]]=Session.getActiveUser().getEmail()||"Computer Operator";
+    sheet.getRange(sheet.getLastRow()+1,1,1,row.length).setValues([row]);SpreadsheetApp.flush();return {success:true,returnNo:returnNo};
+  } finally {lock.releaseLock();}
+}
+function getLedger3ReturnHistory() {
+  const sheet=getDatabase_().getSheetByName("රෙදිපිළි III භාරගැනීම්");if(!sheet)throw new Error("රෙදිපිළි III භාරගැනීම් පත්‍රය හමු නොවීය.");
+  const values=sheet.getDataRange().getValues();if(values.length<2)return [];const col=headerMap_(values[0]),required=["භාරගත් අංකය","දිනය","රෙජි අංකය","නිලය","නම","භාණ්ඩ වර්ගය","ප්‍රමාණය"],missing=required.filter(h=>col[h]===undefined);if(missing.length)throw new Error("රෙදිපිළි III පත්‍රයේ අවශ්‍ය තීරු නොමැත: "+missing.join(", "));
+  return values.slice(1).filter(row=>String(row[col["භාරගත් අංකය"]]||"").trim()).reverse().map(row=>{const d=row[col["දිනය"]];return {returnNo:String(row[col["භාරගත් අංකය"]]||""),date:d instanceof Date?Utilities.formatDate(d,Session.getScriptTimeZone(),"dd/MM/yyyy"):String(d||""),regNo:String(row[col["රෙජි අංකය"]]||""),rank:String(row[col["නිලය"]]||""),name:String(row[col["නම"]]||""),itemType:String(row[col["භාණ්ඩ වර්ගය"]]||""),quantity:Number(row[col["ප්‍රමාණය"]])||0};});
+}
+
 function saveClothingReceipt_(params) {
   const lock=LockService.getScriptLock();lock.waitLock(30000);
   try {
@@ -596,6 +620,8 @@ function doPost(e) {
     if (!/^q03_[A-Za-z0-9_]+$/.test(token)) throw new Error("ආරක්ෂක ටෝකනය වලංගු නැත.");
     if (String(params.action || "") === "saveLedger2Return") {
       result = saveLedger2Return_(params);
+    } else if (String(params.action || "") === "saveLedger3Return") {
+      result = saveLedger3Return_(params);
     } else if (String(params.action || "") === "saveClothingReceipt") {
       result = saveClothingReceipt_(params);
     } else if (String(params.action || "") === "submitBulkClothingRequest") {
