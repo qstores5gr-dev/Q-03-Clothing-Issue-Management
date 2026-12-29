@@ -927,7 +927,22 @@ function renderModule(page){
    if(!items.length){alert('අවම වශයෙන් එක් රෙදිපිළි වර්ගයක් සහ ප්‍රමාණයක් ඇතුළත් කරන්න.');return;}
    const submit=f.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Google Sheet වෙත සුරකිමින්...';
    q03PostApi('submitBulkClothingRequest',{requestNo:f.querySelector('[name="requestNo"]').value.trim(),date:f.querySelector('[name="date"]').value,location:f.querySelector('[name="location"]').value.trim(),notes:'',items:JSON.stringify(items)},function(result){alert('තොග ඉල්ලීම Google Sheet එකේ සටහන් කළා. ඉල්ලුම් අංකය: '+result.requestNo);renderModule('requests');},function(error){submit.disabled=false;submit.textContent='තොග ඉල්ලීම සටහන් කරන්න';alert('ඉල්ලීම සුරැකීමට නොහැකි විය: '+error.message);});
-  }else if(f.id==='ledger2Form'||f.id==='ledger3Form'){
+  }else if(f.querySelector('[name="regNo"]')&&f.querySelector('[name="servicePlace"]')&&f.querySelector('[name="serviceStatus"]')){
+    const regNo=f.querySelector('[name="regNo"]').value.trim();
+    const rank=f.querySelector('[name="rank"]').value.trim();
+    const name=f.querySelector('[name="name"]').value.trim();
+    const whatsapp=(f.querySelector('[name="whatsapp"]')?.value||'').trim();
+    const servicePlace=f.querySelector('[name="servicePlace"]').value.trim();
+    const serviceStatus=f.querySelector('[name="serviceStatus"]').value.trim();
+    const formHeld=f.querySelector('[name="formHeld"]').value.trim();
+    const notes=(f.querySelector('[name="notes"]')?.value||'').trim();
+    if(!regNo||!rank||!name||!servicePlace||!serviceStatus||!formHeld){alert('කරුණාකර * ලකුණ ඇති සියලුම තොරතුරු ඇතුළත් කරන්න.');return;}
+    const submit=f.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Google Sheet වෙත සුරකිමින්...';
+    q03PostApi('addSoldier',{regNo:regNo,rank:rank,name:name,whatsapp:whatsapp,servicePlace:servicePlace,serviceStatus:serviceStatus,formHeld:formHeld,notes:notes},function(result){
+     alert('නව සෙබළා Google Sheet එකේ සාර්ථකව ලියාපදිංචි කළා.\\nරෙජි අංකය: '+result.regNo);
+     renderModule('soldiers');
+    },function(error){submit.disabled=false;submit.textContent='සෙබළා සුරකින්න';alert('සෙබළා ලියාපදිංචි කිරීමට නොහැකි විය: '+error.message);});
+   }else if(f.id==='ledger2Form'||f.id==='ledger3Form'){
    const is2=f.id==='ledger2Form',page=is2?'ledger2':'ledger3',label=is2?'රෙදිපිළි II':'රෙදිපිළි III';
    const regNo=f.querySelector('[name="regNo"]').value.trim(),rank=f.querySelector('[name="rank"]').value.trim(),name=f.querySelector('[name="name"]').value.trim(),date=f.querySelector('[name="date"]').value,itemType=f.querySelector('[name="itemType"]').value.trim(),quantity=Number(f.querySelector('[name="quantity"]').value),notes=f.querySelector('[name="notes"]').value.trim();
    if(!regNo||!rank||!name){alert('කරුණාකර ලියාපදිංචි සෙබළෙකු තෝරා නිලය සහ නම තහවුරු කරන්න.');return;}
