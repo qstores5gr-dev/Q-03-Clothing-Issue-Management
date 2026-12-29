@@ -619,7 +619,9 @@ function doPost(e) {
   let result;
   try {
     if (!/^q03_[A-Za-z0-9_]+$/.test(token)) throw new Error("ආරක්ෂක ටෝකනය වලංගු නැත.");
-    if (String(params.action || "") === "addSoldier") {\n      result = addSoldier_(params);\n    } else if (String(params.action || "") === "saveLedger2Return") {
+    if (String(params.action || "") === "addSoldier") {
+      result = addSoldier_(params);
+    } else if (String(params.action || "") === "saveLedger2Return") {
       result = saveLedger2Return_(params);
     } else if (String(params.action || "") === "saveLedger3Return") {
       result = saveLedger3Return_(params);
