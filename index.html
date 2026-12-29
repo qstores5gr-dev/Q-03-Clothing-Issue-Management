@@ -517,7 +517,7 @@ function renderSoldierRegister(){
  if(!body)return;
  const count=document.getElementById('soldierRegisterCount');
  const heldCount=q03SoldierRegister.filter(s=>String(s.formHeld||'').trim()==='ඇත').length;
- if(count)count.textContent='ලියාපදිංචි සෙබළුන්: '+q03SoldierRegister.length+' | ඒකකය තුළ ඇති පත්: '+heldCount;
+ if(count)count.textContent='ලියාපදිංචි සෙබළුන්: '+q03SoldierRegister.length+' | ඒකකය තුළ ඇති යුආඋ 01 පත් සංඛ්‍යාව: '+heldCount;
  if(!q03SoldierRegister.length){
   body.innerHTML='<tr><td class="empty-row" colspan="9">Google Sheet එකේ ලියාපදිංචි සෙබළුන්ගේ දත්ත හමු නොවීය.</td></tr>';
   return;
