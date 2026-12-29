@@ -517,7 +517,7 @@ hr{border-color:#315078!important}
  </nav>
 </aside>
 <main>
- <header class="topbar"><div><div class="eyebrow">LOGISTIC SECTION – 5 GR</div><h1>Dashboard</h1><div class="subline">රෙදිපිළි කළමනාකරණ පද්ධතියේ ප්‍රධාන පුවරුව</div></div><div class="userpill" id="currentRolePill">◉ Computer Operator</div></header>
+ <header class="topbar"><div><div class="eyebrow">LOGISTIC SECTION – 5 GR</div><h1 id="dashboardPageHeading" style="color:#d6ad42">Dashboard</h1><div class="subline">රෙදිපිළි කළමනාකරණ පද්ධතියේ ප්‍රධාන පුවරුව</div></div><div class="userpill" id="currentRolePill">◉ Computer Operator</div></header>
  <div id="dashboardView">
  <section class="role-shortcuts" aria-label="භූමිකා තේරීම">
   <button class="role-shortcut" data-page="qm"><span><strong>උපකරණ පාලන නිලධාරි</strong><small>උපකරණ පාලන නිලධාරි</small></span></button>
@@ -1295,8 +1295,8 @@ function showPage(page,fromHistory){
   q03PageHistory.push(q03CurrentPage);
  }
  q03CurrentPage=page;
- const dashboardHeading=document.querySelector('.topbar h1');
- if(dashboardHeading){dashboardHeading.hidden=page!=='dashboard';dashboardHeading.style.setProperty('color','#d6ad42','important');}
+ const dashboardHeading=document.getElementById('dashboardPageHeading');
+ if(dashboardHeading){dashboardHeading.style.display=page==='dashboard'?'block':'none';dashboardHeading.style.setProperty('color','#d6ad42','important');}
  const rolePill=document.getElementById('currentRolePill');
  if(rolePill){
   const roleLabels={
