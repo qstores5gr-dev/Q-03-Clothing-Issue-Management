@@ -375,6 +375,79 @@ main{background:#87ceeb!important}
 .sidebar .nav>button:hover .menu-symbol,.sidebar .nav>button.active .menu-symbol{background:linear-gradient(145deg,#315f8c,#173b65);border-color:#f1c96b;transform:translateY(-1px);box-shadow:0 0 0 2px #d6ad4230,0 5px 12px #06162988}
 @media(max-width:680px){.sidebar .nav>button{min-height:52px;gap:8px}.menu-symbol{width:34px;height:34px;min-width:34px;border-radius:10px}.menu-symbol svg{width:25px;height:25px}}
 
+
+/* AFG-04 inspired dark navy, black, gold and white theme */
+:root{
+ --bg:#0b1422;--panel:#142b49;--panel2:#10243d;--line:#315078;
+ --text:#ffffff;--muted:#c4d1e0;--blue:#315f91;--cyan:#8bb8df;
+ --gold:#d6ad42;--green:#d6ad42;--red:#d87979;--purple:#8da6c5;
+}
+html,body{background:#0b1422!important;background-color:#0b1422!important;color:#fff!important}
+body{background:radial-gradient(ellipse at 72% 0%,#1a3556 0%,#0b1422 52%,#070d17 100%)!important}
+.app,.app>main,main,#dashboardView,#moduleContent,.grid,.grid>section,.cards,.role-shortcuts{background:transparent!important}
+main{color:#fff!important}
+.topbar,.section-head,.module-head{background:transparent!important}
+.eyebrow{color:#d6ad42!important}
+.topbar h1,.section-head h2,.module-head h2{color:#fff!important}
+.subline,.section-head span,.module-head p{color:#c4d1e0!important}
+.userpill{background:linear-gradient(145deg,#173b65,#0b2038)!important;border:1px solid #d6ad42!important;color:#fff!important}
+.role-shortcut,.role-tile{
+ background:linear-gradient(145deg,#173b65,#0b2038)!important;
+ border:1px solid #315d86!important;border-top:2px solid #d6ad42!important;
+ color:#fff!important;box-shadow:0 8px 20px #0005!important
+}
+.role-shortcut strong,.role-tile strong{color:#fff!important}
+.role-shortcut small,.role-tile small{color:#c4d1e0!important}
+.role-shortcut:hover,.role-shortcut:focus-visible,.role-tile:hover{
+ background:linear-gradient(145deg,#24558a,#142b49)!important;border-color:#d6ad42!important
+}
+.card,.card:nth-child(n),.panel,.lower .panel,.module-card{
+ background:linear-gradient(145deg,#173b65,#0b2038)!important;
+ color:#fff!important;border:1px solid #315d86!important;border-top:2px solid #d6ad42!important;
+ box-shadow:0 8px 22px #0005!important
+}
+.cardlabel,.cardvalue,.cardtop .ico,.lower h3,.module-card h3{color:#fff!important}
+.cardhint,.lower p{color:#c4d1e0!important}
+.cardicon{background:#244f79!important;border:1px solid #d6ad42!important;color:#fff!important}
+.card:after{background:#d6ad42!important;opacity:.10!important}
+.card:hover{border-color:#d6ad42!important;box-shadow:0 12px 26px #0007!important}
+.panel{border-color:#315d86!important}
+.donut:before{background:#142b49!important}
+.legend div{color:#e4edf7!important}
+.notice{color:#aebed0!important}
+.module-note{background:#142b49!important;color:#fff!important;border:1px solid #d6ad42!important}
+.action-btn,button.action-btn{
+ background:linear-gradient(135deg,#d6ad42,#b98b28)!important;border:1px solid #f0d27d!important;
+ color:#101b2a!important;font-weight:800!important;box-shadow:0 4px 12px #0004!important
+}
+.action-btn:hover,button.action-btn:hover{filter:brightness(1.08)!important}
+.action-btn.secondary{
+ background:linear-gradient(145deg,#244f79,#142b49)!important;border:1px solid #d6ad42!important;color:#fff!important
+}
+.status-pill{background:#244f79!important;border:1px solid #d6ad42!important;color:#fff!important}
+.data-table,.table-wrap{background:#10243d!important;border-color:#315d86!important}
+.data-table th{background:#244f79!important;color:#fff!important;border-bottom:2px solid #d6ad42!important}
+.data-table td{background:#142b49!important;color:#fff!important;border-bottom:1px solid #315078!important}
+.data-table tr:hover td{background:#1b3a60!important}
+.data-table .empty-row{color:#c4d1e0!important}
+.field label{color:#fff!important}
+.field input,.field select,.field textarea,.search-row input,
+input,select,textarea{
+ background:#0e2037!important;color:#fff!important;border:1px solid #45688e!important
+}
+.field input::placeholder,.field textarea::placeholder,.search-row input::placeholder,
+input::placeholder,textarea::placeholder{color:#aebed0!important}
+.field input:focus,.field select:focus,.field textarea:focus,.search-row input:focus{
+ outline:2px solid #d6ad42!important;border-color:#d6ad42!important
+}
+select option{background:#142b49!important;color:#fff!important}
+.suggestion-list{background:#142b49!important;border-color:#45688e!important}
+.suggestion-option{color:#fff!important}
+.suggestion-option:hover{background:#244f79!important}
+.modal,.modal-content,.dialog,.dropdown-menu{background:#142b49!important;color:#fff!important;border-color:#d6ad42!important}
+hr{border-color:#315078!important}
+@media(max-width:800px){body,main{background:#0b1422!important}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
