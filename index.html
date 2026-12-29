@@ -194,8 +194,8 @@ body{background:radial-gradient(circle at 75% 5%,#172b43 0,#080d15 42%,#030507 1
  <div class="nav-title">ප්‍රධාන මෙනුව</div>
  <nav class="nav">
   <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
-  <button data-page="qm"><span class="ico">◈</span>QM</button>
-  <button data-page="rq"><span class="ico">◉</span>RQ</button>
+  <button data-page="qm"><span class="ico">◈</span>උපකරණ පාලන නිලධාරි</button>
+  <button data-page="rq"><span class="ico">◉</span>රෙඋපාසැමේ</button>
   <button data-page="operator"><span class="ico">▣</span>Computer Operator</button>
   <button id="clothToggle" aria-expanded="true"><span class="ico">▤</span>රෙදිපිළි I <span class="chev">⌄</span></button>
   <div class="sub" id="clothSub">
@@ -214,8 +214,8 @@ body{background:radial-gradient(circle at 75% 5%,#172b43 0,#080d15 42%,#030507 1
  <header class="topbar"><div><div class="eyebrow">LOGISTIC SECTION – 5 GR</div><h1>Dashboard</h1><div class="subline">රෙදිපිළි කළමනාකරණ පද්ධතියේ ප්‍රධාන පුවරුව</div></div><div class="userpill">◉ Computer Operator</div></header>
  <div id="dashboardView">
  <section class="role-shortcuts" aria-label="භූමිකා තේරීම">
-  <button class="role-shortcut" data-page="qm"><span><strong>QM</strong><small>උපකරණ පාලන නිලධාරි</small></span></button>
-  <button class="role-shortcut" data-page="rq"><span><strong>RQ</strong><small>රෙඋපාසැමේ</small></span></button>
+  <button class="role-shortcut" data-page="qm"><span><strong>උපකරණ පාලන නිලධාරි</strong><small>උපකරණ පාලන නිලධාරි</small></span></button>
+  <button class="role-shortcut" data-page="rq"><span><strong>රෙඋපාසැමේ</strong><small>රෙඋපාසැමේ</small></span></button>
   <button class="role-shortcut" data-page="operator"><span><strong>Computer Operator</strong><small>පරිගණක ක්‍රියාකරු</small></span></button>
  </section>
  <div class="grid">
@@ -245,13 +245,13 @@ toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expand
 
 const moduleTitles={
  dashboard:['Dashboard','රෙදිපිළි කළමනාකරණ පද්ධතියේ ප්‍රධාන පුවරුව'],
- qm:['උපකරණ පාලන නිලධාරි අනුමැතිය','RQ විසින් නිර්දේශ කළ ඉල්ලීම් පරීක්ෂා කර අනුමත කිරීම හෝ ප්‍රතික්ෂේප කිරීම'],
+ qm:['උපකරණ පාලන නිලධාරි අනුමැතිය','රෙඋපාසැමේ විසින් නිර්දේශ කළ ඉල්ලීම් පරීක්ෂා කර අනුමත කිරීම හෝ ප්‍රතික්ෂේප කිරීම'],
  rq:['රෙඋපාසැමේ නිර්දේශය','සෙබළුන්ගේ රෙදිපිළි ඉල්ලීම් පරීක්ෂා කර නිර්දේශ කිරීම'],
  operator:['Computer Operator','ලියාපදිංචි කිරීම්, ලැබීම්, නිකුත් කිරීම් සහ වාර්තා'],
  soldiers:['යුආඋ 01 පත් – සෙබළුන් ලියාපදිංචිය','සෙබළුන්ගේ මූලික තොරතුරු ඇතුළත් කිරීම සහ සෙවීම'],
  requests:['රෙදිපිළි ඉල්ලුම් කිරීම','සෙබළා සහ ඉල්ලුම් කරන රෙදිපිළි තොරතුරු ඇතුළත් කිරීම'],
  receipts:['රෙදිපිළි ලැබීම්','සැබෑවට ලැබුණු රෙදිපිළි ප්‍රමාණය තොගයට එක් කිරීම'],
- issueRequests:['රෙදිපිළි නිකුත් කිරීම','සෙබළාගේ තොරතුරු සහ නිකුත් කළ යුතු ප්‍රමාණය ඇතුළත් කර RQ වෙත යැවීම'],
+ issueRequests:['රෙදිපිළි නිකුත් කිරීම','සෙබළාගේ තොරතුරු සහ නිකුත් කළ යුතු ප්‍රමාණය ඇතුළත් කර රෙඋපාසැමේ වෙත යැවීම'],
  issues:['සැබෑ නිකුත් කිරීම්','සෙබළාට භාරදුන් සැබෑ ප්‍රමාණය සටහන් කිරීම'],
  stock:['ගබඩා තොග විස්තර','රෙදිපිළි වර්ග අනුව ඉතිරි තොග සහ ලැබීම් කාණ්ඩ'],
  voucher02:['යුආපොදු 02 පත්‍රිකා මුද්‍රණය','මුල් පත්‍රිකාවේ හිස් ස්ථානවල අතින් ටයිප් කර මුද්‍රණය කරන්න'],
@@ -602,7 +602,7 @@ function submitSelectedRqRecommendations(){
  let index=0,success=0,errors=[];
  const next=()=>{
   if(index>=tasks.length){
-   alert(success+' ක් නිර්දේශ කර QM වෙත යැවුවා.'+(errors.length?'\\nසුරැකීමට නොහැකි වූ ඉල්ලීම්: '+errors.join('، '):''));
+   alert(success+' ක් නිර්දේශ කර උපකරණ පාලන නිලධාරි වෙත යැවුවා.'+(errors.length?'\\nසුරැකීමට නොහැකි වූ ඉල්ලීම්: '+errors.join('، '):''));
    loadRqQueue();return;
   }
   const item=tasks[index++];
@@ -617,8 +617,8 @@ function submitRqDecision(i,yes){
  const r=(window.q03RqRows||[])[i];if(!r)return;
  const qty=yes?Number(document.getElementById('rqQty_'+i).value):0;
  if(yes&&(!Number.isInteger(qty)||qty<1||qty>Number(r.quantity))){alert('නිවැරදි නිර්දේශිත ප්‍රමාණයක් ඇතුළත් කරන්න.');return;}
- const officer=prompt('RQ නිර්දේශය සටහන් කරන නිලධාරියාගේ නම:');if(!officer)return;
- q03PostApi('recommendClothingIssue',{requestNo:r.requestNo,clothingType:r.clothingType,recommendedQty:qty,decision:yes?'නිර්දේශ කර ඇත':'නිර්දේශ නොකළේය',officer:officer},()=>{alert('RQ තීරණය සුරැකුණා.');loadRqQueue();},e=>alert(e.message));
+ const officer=prompt('රෙඋපාසැමේ නිර්දේශය සටහන් කරන නිලධාරියාගේ නම:');if(!officer)return;
+ q03PostApi('recommendClothingIssue',{requestNo:r.requestNo,clothingType:r.clothingType,recommendedQty:qty,decision:yes?'නිර්දේශ කර ඇත':'නිර්දේශ නොකළේය',officer:officer},()=>{alert('රෙඋපාසැමේ තීරණය සුරැකුණා.');loadRqQueue();},e=>alert(e.message));
 }
 function submitSelectedQmApprovals(){
  const selected=Array.from(document.querySelectorAll('#qmQueueBody .qm-approve-check:checked'))
@@ -641,7 +641,7 @@ function submitSelectedQmApprovals(){
  let index=0,success=0,errors=[];
  const next=()=>{
   if(index>=tasks.length){
-   alert(success+' ක් QM විසින් අනුමත කර Computer Operator වෙත යැවුවා.'+(errors.length?'\\nසුරැකීමට නොහැකි වූ ඉල්ලීම්: '+errors.join('، '):''));
+   alert(success+' ක් උපකරණ පාලන නිලධාරි විසින් අනුමත කර Computer Operator වෙත යැවුවා.'+(errors.length?'\\nසුරැකීමට නොහැකි වූ ඉල්ලීම්: '+errors.join('، '):''));
    if(button){button.disabled=false;button.textContent='අනුමතයි';}
    loadQmQueue();return;
   }
@@ -657,8 +657,8 @@ function submitQmDecision(i,yes){
  const r=(window.q03QmRows||[])[i];if(!r)return;
  const qty=yes?Number(document.getElementById('qmQty_'+i).value):0;
  if(yes&&(!Number.isInteger(qty)||qty<1||qty>Number(r.recommendedQty))){alert('නිවැරදි අනුමත ප්‍රමාණයක් ඇතුළත් කරන්න.');return;}
- const officer=prompt('QM අනුමැතිය සටහන් කරන නිලධාරියාගේ නම:');if(!officer)return;
- q03PostApi('approveClothingIssue',{requestNo:r.requestNo,clothingType:r.clothingType,approvedQty:qty,decision:yes?'අනුමත කර ඇත':'ප්‍රතික්ෂේප කර ඇත',officer:officer},()=>{alert('QM තීරණය සුරැකුණා.');loadQmQueue();},e=>alert(e.message));
+ const officer=prompt('උපකරණ පාලන නිලධාරි අනුමැතිය සටහන් කරන නිලධාරියාගේ නම:');if(!officer)return;
+ q03PostApi('approveClothingIssue',{requestNo:r.requestNo,clothingType:r.clothingType,approvedQty:qty,decision:yes?'අනුමත කර ඇත':'ප්‍රතික්ෂේප කර ඇත',officer:officer},()=>{alert('උපකරණ පාලන නිලධාරි තීරණය සුරැකුණා.');loadQmQueue();},e=>alert(e.message));
 }
 function loadLedger2ReturnHistory(){
  const body=document.getElementById('ledger2HistoryBody');if(!body)return;
@@ -677,7 +677,7 @@ function loadIssueRequestHistory(){
 function loadApprovedIssueReports(){
  const b=document.getElementById('approvedIssueBody');if(!b)return;
  q03CallApi('approvedIssueReports',{},rows=>{
-  if(!rows.length){b.innerHTML='<tr><td class="empty-row" colspan="9">QM අනුමත කළ, තවම භාර නොදුන් ඉල්ලීම් නැත.</td></tr>';return;}
+  if(!rows.length){b.innerHTML='<tr><td class="empty-row" colspan="9">උපකරණ පාලන නිලධාරි අනුමත කළ, තවම භාර නොදුන් ඉල්ලීම් නැත.</td></tr>';return;}
   window.q03ApprovedRows=rows;
   b.innerHTML=rows.map((r,i)=>{
    const msg='ආයුබෝවන්,\n\nLogistics Section - 5GR\n\nඔබ වෙත Logistics Section - 5GR වෙතින් පහත සඳහන් රෙදිපිළි නිකුත් කරනු ලබයි.\n\nරෙදිපිළි වර්ගය: '+r.clothingType+'\n\nරෙදිපිළි ප්‍රමාණය: '+r.approvedQty+'\n\nඋපකරණ ගබඩාව වෙතින් ලබාගන්න.';
@@ -719,13 +719,13 @@ function renderModule(page){
  }
  document.getElementById('dashboardView').hidden=true;document.getElementById('moduleView').hidden=false;
  if(page==='qm'){
-  html='<div class="module-note">මෙහි පෙන්වන්නේ RQ විසින් නිර්දේශ කළ සෙබළුන්ගේ තනි රෙදිපිළි නිකුත් කිරීමේ ඉල්ලීම් පමණි. QM අනුමැතියෙන් පමණක් තොගය අඩු නොවේ.</div>'+
-   '<section class="module-card"><h3>RQ නිර්දේශ කළ ඉල්ලීම් – QM අනුමැතිය</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="loadQmQueue()">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','රෙඋපාසැමේ නිර්දේශිත ප්‍රමාණය','QM අනුමැතිය','අනුමත කිරීම'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="qmQueueBody"><tr><td class="empty-row" colspan="10">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div><div class="form-footer" style="margin-top:16px"><button class="action-btn" type="button" onclick="submitSelectedQmApprovals()">අනුමතයි</button></div><p class="module-note">අනුමත කිරීමට අවශ්‍ය ඉල්ලීම්වල පමණක් ටික් සලකුණ යොදා පහත “අනුමතයි” බට්න් එක ඔබන්න. ටික් නොකළ ඉල්ලීම් QM පෝලිමේ ඉතිරි වේ. QM අනුමැතියෙන් තොගය අඩු නොවේ.</p></section>';
+  html='<div class="module-note">මෙහි පෙන්වන්නේ රෙඋපාසැමේ විසින් නිර්දේශ කළ සෙබළුන්ගේ තනි රෙදිපිළි නිකුත් කිරීමේ ඉල්ලීම් පමණි. උපකරණ පාලන නිලධාරි අනුමැතියෙන් පමණක් තොගය අඩු නොවේ.</div>'+
+   '<section class="module-card"><h3>රෙඋපාසැමේ නිර්දේශ කළ ඉල්ලීම් – උපකරණ පාලන නිලධාරි අනුමැතිය</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="loadQmQueue()">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','රෙඋපාසැමේ නිර්දේශිත ප්‍රමාණය','උපකරණ පාලන නිලධාරි අනුමැතිය','අනුමත කිරීම'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="qmQueueBody"><tr><td class="empty-row" colspan="10">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div><div class="form-footer" style="margin-top:16px"><button class="action-btn" type="button" onclick="submitSelectedQmApprovals()">අනුමතයි</button></div><p class="module-note">අනුමත කිරීමට අවශ්‍ය ඉල්ලීම්වල පමණක් ටික් සලකුණ යොදා පහත “අනුමතයි” බට්න් එක ඔබන්න. ටික් නොකළ ඉල්ලීම් උපකරණ පාලන නිලධාරි පෝලිමේ ඉතිරි වේ. උපකරණ පාලන නිලධාරි අනුමැතියෙන් තොගය අඩු නොවේ.</p></section>';
  }else if(page==='rq'){
   html='<div class="module-note">මෙහි පෙන්වන්නේ සෙබළෙකුට රෙදිපිළි නිකුත් කිරීම සඳහා Computer Operator විසින් යොමු කළ තනි ඉල්ලීම් පමණි. සාමාන්‍ය තොග ඉල්ලුම් සහ රෙදිපිළි ලැබීම් මෙයට අදාළ නොවේ.</div>'+
-   '<section class="module-card"><h3>සෙබළුන්ගේ රෙදිපිළි නිකුත් කිරීමේ ඉල්ලීම් – රෙඋපාසැමේ නිර්දේශය</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="loadRqQueue()">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','RQ නිර්දේශිත ප්‍රමාණය','නිර්දේශ / නොකරමි'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="rqQueueBody"><tr><td class="empty-row" colspan="9">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div><div class="form-footer" style="margin-top:16px"><button class="action-btn" type="button" onclick="submitSelectedRqRecommendations()">නිර්දේශ කරමි</button></div><p class="module-note">නිර්දේශ කිරීමට අවශ්‍ය ඉල්ලීම්වල පමණක් ටික් සලකුණ යොදා පහත බට්න් එක ඔබන්න. ටික් නොකළ ඉල්ලීම් RQ වෙත තවදුරටත් ඉතිරි වේ.</p></section>';
+   '<section class="module-card"><h3>සෙබළුන්ගේ රෙදිපිළි නිකුත් කිරීමේ ඉල්ලීම් – රෙඋපාසැමේ නිර්දේශය</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="loadRqQueue()">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','ඉල්ලූ ප්‍රමාණය','රෙඋපාසැමේ නිර්දේශිත ප්‍රමාණය','නිර්දේශ / නොකරමි'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="rqQueueBody"><tr><td class="empty-row" colspan="9">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div><div class="form-footer" style="margin-top:16px"><button class="action-btn" type="button" onclick="submitSelectedRqRecommendations()">නිර්දේශ කරමි</button></div><p class="module-note">නිර්දේශ කිරීමට අවශ්‍ය ඉල්ලීම්වල පමණක් ටික් සලකුණ යොදා පහත බට්න් එක ඔබන්න. ටික් නොකළ ඉල්ලීම් රෙඋපාසැමේ වෙත තවදුරටත් ඉතිරි වේ.</p></section>';
  }else if(page==='operator'){
-  html='<div class="role-tiles"><button class="role-tile" onclick="showPage(\'soldiers\')"><strong>♙ යුආඋ 01 පත්</strong><small>සෙබළුන් ලියාපදිංචිය</small></button><button class="role-tile" onclick="showPage(\'requests\')"><strong>▤ රෙදිපිළි ඉල්ලුම් කිරීම</strong><small>රෙදිපිළි වර්ගය සහ ඉල්ලුම් කරනු ලබන ප්‍රමාණය</small></button><button class="role-tile" onclick="showPage(\'receipts\')"><strong>▤ රෙදිපිළි ලැබීම්</strong><small>ලැබුණු රෙදිපිළි තොග ඇතුළත් කිරීම</small></button><button class="role-tile" onclick="showPage(\'issueRequests\')"><strong>⇧ රෙදිපිළි නිකුත් කිරීම්</strong><small>සෙබළාගේ විස්තර සහ නිකුත් කළ යුතු ප්‍රමාණය RQ වෙත යැවීම</small></button><button class="role-tile" onclick="showPage(\'reports\')"><strong>▥ අනුමත වාර්තා</strong><small>අනුමත කළ රෙදිපිළි නිකුත් කිරීම් පිළිබඳ වාර්තා</small></button></div>';
+  html='<div class="role-tiles"><button class="role-tile" onclick="showPage(\'soldiers\')"><strong>♙ යුආඋ 01 පත්</strong><small>සෙබළුන් ලියාපදිංචිය</small></button><button class="role-tile" onclick="showPage(\'requests\')"><strong>▤ රෙදිපිළි ඉල්ලුම් කිරීම</strong><small>රෙදිපිළි වර්ගය සහ ඉල්ලුම් කරනු ලබන ප්‍රමාණය</small></button><button class="role-tile" onclick="showPage(\'receipts\')"><strong>▤ රෙදිපිළි ලැබීම්</strong><small>ලැබුණු රෙදිපිළි තොග ඇතුළත් කිරීම</small></button><button class="role-tile" onclick="showPage(\'issueRequests\')"><strong>⇧ රෙදිපිළි නිකුත් කිරීම්</strong><small>සෙබළාගේ විස්තර සහ නිකුත් කළ යුතු ප්‍රමාණය රෙඋපාසැමේ වෙත යැවීම</small></button><button class="role-tile" onclick="showPage(\'reports\')"><strong>▥ අනුමත වාර්තා</strong><small>අනුමත කළ රෙදිපිළි නිකුත් කිරීම් පිළිබඳ වාර්තා</small></button></div>';
  }else if(page==='soldiers'){
   html=formCard('නව සෙබළෙකු ලියාපදිංචි කිරීම',
    field('රෙජි අංකය','regNo','text','',true)+field('නිලය','rank','text','',true)+field('සම්පූර්ණ නම','name','text','',true)+field('WhatsApp අංකය','whatsapp','tel')+
@@ -751,8 +751,8 @@ function renderModule(page){
    field('WhatsApp අංකය','whatsapp','tel','අංකය ඇතුළත් කරන්න',false)+
    '</div><div class="module-card" style="margin:18px 0 0;padding:16px;background:#0a1a2c"><h3 style="font-size:18px">නිකුත් කිරීමට ඉල්ලන රෙදිපිළි</h3><div id="issueItemRows">'+issueItemRowHtml(1)+'</div>'+
    '<div class="form-footer" style="justify-content:flex-start"><button class="action-btn secondary" type="button" onclick="addIssueItemRow()">＋ තවත් රෙදිපිළි වර්ගයක් එකතු කරන්න</button></div></div>'+
-   '<div class="form-footer"><button class="action-btn" type="submit">RQ වෙත යවන්න</button></div></form></section>'+
-   '<section class="module-card"><h3>RQ වෙත යැවූ රෙදිපිළි නිකුත් කිරීම්</h3><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','ප්‍රමාණය','RQ තත්ත්වය','QM තත්ත්වය'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="issueRequestHistory"><tr><td class="empty-row" colspan="9">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
+   '<div class="form-footer"><button class="action-btn" type="submit">රෙඋපාසැමේ වෙත යවන්න</button></div></form></section>'+
+   '<section class="module-card"><h3>රෙඋපාසැමේ වෙත යැවූ රෙදිපිළි නිකුත් කිරීම්</h3><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','ප්‍රමාණය','රෙඋපාසැමේ තත්ත්වය','උපකරණ පාලන නිලධාරි තත්ත්වය'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="issueRequestHistory"><tr><td class="empty-row" colspan="9">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
  }else if(page==='issues'){
   html='<div class="module-note">භාරදීම සටහන් කළ විට පමණක් FIFO ක්‍රමයට පැරණිතම ලැබීම් කාණ්ඩයෙන් තොගය අඩු වේ. වෙනත් සෙබළෙකු භාරගන්නේ නම් සැබෑ භාරගත් පුද්ගලයා තෝරන්න.</div>'+
    formCard('සැබෑ භාරදීම සටහන් කරන්න',field('අනුමත ඉල්ලුම් අංකය','requestNo','text','',true)+field('නියමිත සෙබළාගේ රෙජි අංකය','intendedRegNo','text','',true)+field('රෙදිපිළි වර්ගය','clothingType','text','',true)+field('සැබෑවට භාරදුන් ප්‍රමාණය','issuedQty','number','',true)+field('භාරගත් පුද්ගලයාගේ රෙජි අංකය','collectorRegNo','text','',true)+field('භාරදීම සටහන් කළේ','issuedBy','text','',true)+field('සටහන්','notes','textarea'),'භාරදීම සුරකින්න')+
@@ -772,8 +772,8 @@ function renderModule(page){
    '</div><div class="form-footer"><button class="action-btn" type="submit">භාරගැනීම සුරකින්න</button></div></form></section>'+
    '<section class="module-card"><h3>'+(is2?'රෙදිපිළි II':'රෙදිපිළි III')+' භාරගැනීම් ඉතිහාසය</h3><div class="search-row"><input type="search" placeholder="සෙවීම..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="'+(is2?'loadLedger2ReturnHistory()':'loadLedger3ReturnHistory()')+'">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['අංකය','දිනය','රෙජි අංකය','නිලය','නම','භාණ්ඩ වර්ගය','ප්‍රමාණය'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="'+(is2?'ledger2HistoryBody':'ledger3HistoryBody')+'"><tr><td class="empty-row" colspan="7">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
  }else if(page==='reports'){
-  html='<div class="module-note">මෙහි පෙන්වන්නේ QM විසින් අනුමත කළ සෙබළුන්ගේ නිකුත් කිරීමේ ඉල්ලීම් පමණි. WhatsApp දැනුම්දීම අතින් යවන්න. සෙබළා සැබෑවට භාණ්ඩ ලබාගත් පසු පමණක් “නිකුත් කළෙමි” ඔබන්න. WhatsApp පණිවිඩය යැවීමෙන් තොගය අඩු නොවේ.</div>'+
-   '<section class="module-card"><h3>QM අනුමත කළ රෙදිපිළි ඉල්ලීම්</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="loadApprovedIssueReports()">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','අනුමත ප්‍රමාණය','WhatsApp','නිකුත් කිරීම'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="approvedIssueBody"><tr><td class="empty-row" colspan="9">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
+  html='<div class="module-note">මෙහි පෙන්වන්නේ උපකරණ පාලන නිලධාරි විසින් අනුමත කළ සෙබළුන්ගේ නිකුත් කිරීමේ ඉල්ලීම් පමණි. WhatsApp දැනුම්දීම අතින් යවන්න. සෙබළා සැබෑවට භාණ්ඩ ලබාගත් පසු පමණක් “නිකුත් කළෙමි” ඔබන්න. WhatsApp පණිවිඩය යැවීමෙන් තොගය අඩු නොවේ.</div>'+
+   '<section class="module-card"><h3>උපකරණ පාලන නිලධාරි අනුමත කළ රෙදිපිළි ඉල්ලීම්</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="loadApprovedIssueReports()">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','අනුමත ප්‍රමාණය','WhatsApp','නිකුත් කිරීම'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="approvedIssueBody"><tr><td class="empty-row" colspan="9">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
  }
  host.innerHTML=html;
  if(page==='requests')loadBulkRequestHistory();
@@ -826,10 +826,10 @@ function renderModule(page){
    if(submit){submit.disabled=true;submit.textContent='Google Sheet වෙත සුරකිමින්...';}
    const whatsapp=(f.querySelector('[name="whatsapp"]')?.value||'').trim();
    q03PostApi('submitClothingRequest',{regNo:regNo,rank:rank,name:name,whatsapp:whatsapp,items:JSON.stringify(items)},function(result){
-    alert('සෙබළාගේ රෙදිපිළි නිකුත් කිරීමේ ඉල්ලීම Google Sheet එකේ සුරැකී RQ වෙත යොමු කළා.\\nඉල්ලුම් අංකය: '+result.requestNo+'\\nඇතුළත් කළ රෙදිපිළි පේළි: '+result.itemCount);
+    alert('සෙබළාගේ රෙදිපිළි නිකුත් කිරීමේ ඉල්ලීම Google Sheet එකේ සුරැකී රෙඋපාසැමේ වෙත යොමු කළා.\\nඉල්ලුම් අංකය: '+result.requestNo+'\\nඇතුළත් කළ රෙදිපිළි පේළි: '+result.itemCount);
     renderModule('issueRequests');
    },function(error){
-    if(submit){submit.disabled=false;submit.textContent='RQ වෙත යවන්න';}
+    if(submit){submit.disabled=false;submit.textContent='රෙඋපාසැමේ වෙත යවන්න';}
     alert('ඉල්ලුම සුරැකීමට නොහැකි විය: '+error.message);
    });
   }else alert('මෙම පෝරමයේ දත්ත සුරැකීමේ සම්බන්ධතාව තවම සකස් කර නැත.');
