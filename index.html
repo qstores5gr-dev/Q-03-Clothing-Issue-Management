@@ -596,7 +596,7 @@ function submitSelectedRqRecommendations(){
   }
   tasks.push({r:r,qty:qty});
  }
- const officer='RQ';
+ const officer='රෙඋපාසැමේ';
  const button=document.querySelector('#moduleContent button[onclick="submitSelectedRqRecommendations()"]');
  if(button)button.disabled=true;
  let index=0,success=0,errors=[];
@@ -648,7 +648,7 @@ function submitSelectedQmApprovals(){
   const item=tasks[index++];
   q03PostApi('approveClothingIssue',{
    requestNo:item.r.requestNo,clothingType:item.r.clothingType,approvedQty:item.qty,
-   decision:'අනුමත කර ඇත',officer:'QM'
+   decision:'අනුමත කර ඇත',officer:'උපකරණ පාලන නිලධාරි'
   },()=>{success++;next();},e=>{errors.push(item.r.regNo+' - '+item.r.clothingType+': '+e.message);next();});
  };
  next();
@@ -743,7 +743,7 @@ function renderModule(page){
    formCard('රෙදිපිළි ලැබීමක් ඇතුළත් කරන්න',field('දිනය','date','date','',true)+'<div class="field"><label>ඉල්ලුම් අංකය</label><select name="requestNo" id="receiptRequestNo" required><option value="">ඉල්ලුම් අංකයක් තෝරන්න</option></select></div><div class="field"><label>රෙදිපිළි වර්ගය *</label><select name="clothingType" id="receiptClothingType" required disabled><option value="">පළමුව ඉල්ලුම් අංකය තෝරන්න</option></select></div>'+ '<div class="field"><label>ඉල්ලූ ප්‍රමාණය</label><input name="orderedQty" id="receiptOrderedQty" type="number" readonly placeholder="ස්වයංක්‍රීයව පිරේ"></div>'+field('සැබෑවට ලැබුණු ප්‍රමාණය','receivedQty','number','',true)+field('සටහන්','notes','textarea'),'ලැබීම සුරකින්න')+
    '<section class="module-card"><h3>ලැබීම් ඉතිහාසය</h3><div class="search-row"><input type="search" placeholder="ලැබීම් ඉතිහාසය සොයන්න..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="loadReceiptHistory()">↻ යාවත්කාලීන කරන්න</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>ලැබීම් අංකය</th><th>දිනය</th><th>රෙදිපිළි වර්ගය</th><th>ඉල්ලූ ප්‍රමාණය</th><th>ලැබුණු ප්‍රමාණය</th><th>තොගයට එක්කළ ප්‍රමාණය</th></tr></thead><tbody id="receiptHistoryBody"><tr><td class="empty-row" colspan="6">ලැබීම් ඉතිහාසය ලබාගනිමින්...</td></tr></tbody></table></div></section>';
  }else if(page==='issueRequests'){
-  html='<div class="module-note">රෙජි අංකය ඇතුළත් කර Tab ඔබන්න. ලියාපදිංචි දත්ත සම්බන්ධ වූ විට නිලය සහ නම ස්වයංක්‍රීයව පිරේ. එක් සෙබළෙකුට රෙදිපිළි වර්ග කිහිපයක් එකම ඉල්ලීමකින් RQ වෙත යැවිය හැකියි. ඉල්ලීම යැවීමෙන් හෝ RQ නිර්දේශයෙන් තොගය අඩු නොවේ.</div>'+
+  html='<div class="module-note">රෙජි අංකය ඇතුළත් කර Tab ඔබන්න. ලියාපදිංචි දත්ත සම්බන්ධ වූ විට නිලය සහ නම ස්වයංක්‍රීයව පිරේ. එක් සෙබළෙකුට රෙදිපිළි වර්ග කිහිපයක් එකම ඉල්ලීමකින් රෙඋපාසැමේ වෙත යැවිය හැකියි. ඉල්ලීම යැවීමෙන් හෝ රෙඋපාසැමේ නිර්දේශයෙන් තොගය අඩු නොවේ.</div>'+
    '<section class="module-card"><h3>සෙබළාගේ විස්තර</h3><form id="multiIssueForm" class="module-form"><div class="form-grid">'+
    '<div class="field soldier-reg-field"><label>රෙජි අංකය *</label><input name="regNo" id="issueRegNo" type="text" placeholder="රෙජි අංකයේ කොටසක් ඇතුළත් කරන්න..." autocomplete="off" required oninput="searchSoldierSuggestions(this.value)" onkeydown="handleSoldierSearchKey(event)"><div id="soldierSuggestions" class="suggestion-list" hidden></div><small>සම්පූර්ණ අංකය අවශ්‍ය නැහැ. අංකයේ කොටසක් ටයිප් කළත් ගැළපෙන සෙබළුන් පෙන්වයි.</small></div>'+
    field('නිලය','rank','text','',true)+
