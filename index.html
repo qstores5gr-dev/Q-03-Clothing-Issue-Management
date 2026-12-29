@@ -1295,6 +1295,8 @@ function showPage(page,fromHistory){
   q03PageHistory.push(q03CurrentPage);
  }
  q03CurrentPage=page;
+ const dashboardHeading=document.querySelector('.topbar h1');
+ if(dashboardHeading){dashboardHeading.hidden=page!=='dashboard';dashboardHeading.style.setProperty('color','#d6ad42','important');}
  const rolePill=document.getElementById('currentRolePill');
  if(rolePill){
   const roleLabels={
