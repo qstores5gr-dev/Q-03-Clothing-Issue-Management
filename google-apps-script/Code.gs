@@ -10,6 +10,74 @@
 const APP_TITLE = "යු.ආ.උ 03 – රෙදිපිළි නිකුත් කිරීම";
 const SPREADSHEET_PROPERTY = "Q03_SPREADSHEET_ID";
 
+const Q03_ROLE_KEY_PROPERTIES = {
+  qm: "Q03_QM_ADMIN_KEY_SHA256",
+  rq: "Q03_RQ_KEY_SHA256",
+  operator: "Q03_OPERATOR_KEY_SHA256"
+};
+
+function q03HashAccessKey_(key) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(key), Utilities.Charset.UTF_8);
+  return bytes.map(function(b) { const v = (b < 0 ? b + 256 : b).toString(16); return v.length === 1 ? "0" + v : v; }).join("");
+}
+
+/**
+ * Run ONCE from the Apps Script editor to generate the three role keys.
+ * Running it again rotates/replaces all existing keys.
+ * Copy the three values from the execution log and keep them private.
+ */
+function setupQ03RoleKeys() {
+  const props = PropertiesService.getScriptProperties();
+  const qm = "Q03-QM-" + Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "").substring(0, 8);
+  const rq = "Q03-RQ-" + Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "").substring(0, 8);
+  const operator = "Q03-CO-" + Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "").substring(0, 8);
+  props.setProperty(Q03_ROLE_KEY_PROPERTIES.qm, q03HashAccessKey_(qm));
+  props.setProperty(Q03_ROLE_KEY_PROPERTIES.rq, q03HashAccessKey_(rq));
+  props.setProperty(Q03_ROLE_KEY_PROPERTIES.operator, q03HashAccessKey_(operator));
+  Logger.log("QM Admin Key: " + qm);
+  Logger.log("RQ Key: " + rq);
+  Logger.log("Computer Operator Key: " + operator);
+  return "ප්‍රවේශ යතුරු තුන සකස් කළා. Execution log එකෙන් යතුරු පිටපත් කර ආරක්ෂිතව තබාගන්න.";
+}
+
+function getQ03RoleFromKey_(key) {
+  key = String(key || "").trim();
+  if (!key) throw new Error("ප්‍රවේශ යතුර ඇතුළත් කරන්න.");
+  const props = PropertiesService.getScriptProperties();
+  const checks = [
+    ["qm", Q03_ROLE_KEY_PROPERTIES.qm],
+    ["rq", Q03_ROLE_KEY_PROPERTIES.rq],
+    ["operator", Q03_ROLE_KEY_PROPERTIES.operator]
+  ];
+  const hash = q03HashAccessKey_(key);
+  for (let i = 0; i < checks.length; i++) {
+    const saved = props.getProperty(checks[i][1]);
+    if (saved && saved === hash) return checks[i][0];
+  }
+  throw new Error("ප්‍රවේශ යතුර වැරදියි. නිවැරදි යතුර පරීක්ෂා කරන්න.");
+}
+
+function assertQ03RolePermission_(role, action, method) {
+  if (action === "whoAmI") return;
+  if (role === "qm") return;
+  if (role === "rq") {
+    if (method === "GET" && action === "rqIssueQueue") return;
+    if (method === "POST" && action === "recommendClothingIssue") return;
+    throw new Error("RQ ප්‍රවේශයෙන් මෙම ක්‍රියාව සිදු කිරීමට අවසර නැත.");
+  }
+  if (role === "operator") {
+    if (method === "POST" && (action === "recommendClothingIssue" || action === "approveClothingIssue")) {
+      throw new Error("Computer Operator ප්‍රවේශයෙන් RQ නිර්දේශ හෝ QM අනුමැති කළ නොහැක.");
+    }
+    if (method === "GET" && (action === "rqIssueQueue" || action === "qmIssueQueue")) {
+      throw new Error("මෙම කාර්යභාරයට අදාළ නොවන අනුමැති පෝලිමකට අවසර නැත.");
+    }
+    return;
+  }
+  throw new Error("භූමිකාව හඳුනාගත නොහැක.");
+}
+
+
 const SHEET_HEADERS = {
   "යුආඋ 01 පත්": [
     "රෙජි අංකය", "නිලය", "නම", "WhatsApp අංකය",
@@ -273,7 +341,11 @@ function doGet(e) {
   const callback = String(params.callback || "");
   let result;
   try {
-    if (action === "dashboardSummary") {
+    const role = getQ03RoleFromKey_(params.accessKey);
+    assertQ03RolePermission_(role, action, "GET");
+    if (action === "whoAmI") {
+      result = { success: true, data: { role: role } };
+    } else if (action === "dashboardSummary") {
       result = { success: true, data: getDashboardSummary() };
     } else if (action === "getSoldierRegister") {
       result = { success: true, data: getSoldierRegister() };
@@ -633,29 +705,31 @@ function getBulkClothingRequestHistory() {
 
 function doPost(e) {
   const params = (e && e.parameter) || {};
-  const token = String(params.token || "");
+  const requestId = String(params.token || params.requestId || "");
+  const action = String(params.action || "");
   let result;
   try {
-    if (!/^q03_[A-Za-z0-9_]+$/.test(token)) throw new Error("ආරක්ෂක ටෝකනය වලංගු නැත.");
-    if (String(params.action || "") === "addSoldier") {
+    const role = getQ03RoleFromKey_(params.accessKey);
+    assertQ03RolePermission_(role, action, "POST");
+    if (action === "addSoldier") {
       result = addSoldier_(params);
-    } else if (String(params.action || "") === "saveLedger2Return") {
+    } else if (action === "saveLedger2Return") {
       result = saveLedger2Return_(params);
-    } else if (String(params.action || "") === "saveLedger3Return") {
+    } else if (action === "saveLedger3Return") {
       result = saveLedger3Return_(params);
-    } else if (String(params.action || "") === "saveClothingReceipt") {
+    } else if (action === "saveClothingReceipt") {
       result = saveClothingReceipt_(params);
-    } else if (String(params.action || "") === "submitBulkClothingRequest") {
+    } else if (action === "submitBulkClothingRequest") {
       result = saveBulkClothingRequest_(params);
-    } else if (String(params.action || "") === "submitClothingRequest") {
+    } else if (action === "submitClothingRequest") {
       result = saveClothingIssueRequest_(params);
-    } else if (String(params.action || "") === "updateSoldierRegister") {
+    } else if (action === "updateSoldierRegister") {
       result = updateSoldierRegister_(params);
-    } else if (String(params.action || "") === "recommendClothingIssue") {
+    } else if (action === "recommendClothingIssue") {
       result = saveRqRecommendation_(params);
-    } else if (String(params.action || "") === "approveClothingIssue") {
+    } else if (action === "approveClothingIssue") {
       result = saveQmApproval_(params);
-    } else if (String(params.action || "") === "completeClothingIssue") {
+    } else if (action === "completeClothingIssue") {
       result = completeApprovedIssue(params.requestNo, params.issuedBy, params.clothingType);
     } else {
       throw new Error("නොදන්නා දත්ත සුරැකීමේ ක්‍රියාවකි.");
@@ -663,7 +737,7 @@ function doPost(e) {
   } catch (err) {
     result = { success: false, error: String(err && err.message ? err.message : err) };
   }
-  const payload = JSON.stringify({ token: token, result: result }).replace(/</g, "\\u003c");
+  const payload = JSON.stringify({ token: requestId, result: result }).replace(/</g, "\\u003c");
   return HtmlService.createHtmlOutput('<!doctype html><html><body><script>window.top.postMessage(' + payload + ', "*");</script></body></html>')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
