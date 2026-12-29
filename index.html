@@ -234,7 +234,7 @@ body{background:radial-gradient(circle at 75% 5%,#172b43 0,#080d15 42%,#030507 1
  </div>
 
  <section id="moduleView" hidden>
-  <div class="module-head"><div><h2 id="moduleTitle">අභ්‍යන්තර කොටස</h2><p id="moduleSubtitle">දත්ත ඇතුළත් කිරීම සහ කළමනාකරණය</p></div><div class="module-actions"><button class="action-btn secondary" type="button" onclick="showPage('dashboard')">← Dashboard</button></div></div>
+  <div class="module-head"><div><h2 id="moduleTitle">අභ්‍යන්තර කොටස</h2><p id="moduleSubtitle">දත්ත ඇතුළත් කිරීම සහ කළමනාකරණය</p></div><div class="module-actions"><button id="backPageButton" class="action-btn secondary" type="button" onclick="goBackPage()" hidden><span aria-hidden="true" style="font-size:1.25em;vertical-align:-1px">←</span> ආපසු</button><button class="action-btn secondary" type="button" onclick="showPage('dashboard')">Dashboard</button></div></div>
   <div id="moduleContent"></div>
  </section>
 </main>
@@ -950,10 +950,26 @@ function buildVoucherFields(){
  }
 }
 
-function showPage(page){
+const q03PageHistory=[];
+let q03CurrentPage='dashboard';
+function showPage(page,fromHistory){
+ if(!page)return;
+ if(!fromHistory&&page!==q03CurrentPage){
+  q03PageHistory.push(q03CurrentPage);
+ }
+ q03CurrentPage=page;
  document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
  renderModule(page);
- document.getElementById('moduleView').scrollIntoView({behavior:'smooth',block:'start'});
+ const backButton=document.getElementById('backPageButton');
+ if(backButton)backButton.hidden=q03PageHistory.length===0;
+ if(page!=='dashboard')document.getElementById('moduleView').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function goBackPage(){
+ if(!q03PageHistory.length)return;
+ const previousPage=q03PageHistory.pop();
+ showPage(previousPage,true);
+ const backButton=document.getElementById('backPageButton');
+ if(backButton)backButton.hidden=q03PageHistory.length===0;
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 loadDashboardSummary();
