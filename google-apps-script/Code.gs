@@ -657,6 +657,7 @@ function getSoldierRegister() {
       name: String(row["නම"] || ""),
       whatsapp: String(row["WhatsApp අංකය"] || ""),
       servicePlace: String(row["සේවය කරන ස්ථානය"] || ""),
+      transferLocation: String(row["මාරුවී ගිය ඒකකය / ස්ථානය"] || ""),
       serviceStatus: String(row["සේවයේ තත්ත්වය"] || ""),
       formHeld: String(row["ඒකකය තුළ ඇති/නැති"] || "")
     };
@@ -671,6 +672,8 @@ function updateSoldierRegister_(params) {
   const allowedStatus = ["සක්‍රීය සේවය", "විශ්‍රාම", "වැරසසේමු"];
   const allowedHeld = ["ඇත", "නැත"];
   const servicePlace = String(params.servicePlace || "").trim();
+  const transferLocation = String(params.transferLocation || "").trim();
+  if (transferLocation.length > 200) throw new Error("මාරුවී ගිය ස්ථානය අක්ෂර 200කට වඩා දිගු විය නොහැක.");
   const serviceStatus = String(params.serviceStatus || "").trim();
   const formHeld = String(params.formHeld || "").trim();
   if (allowedPlace.indexOf(servicePlace) < 0 || allowedStatus.indexOf(serviceStatus) < 0 || allowedHeld.indexOf(formHeld) < 0) {
@@ -678,8 +681,16 @@ function updateSoldierRegister_(params) {
   }
   const sheet = getDatabase_().getSheetByName("යුආඋ 01 පත්");
   const values = sheet.getDataRange().getValues();
-  const headers = values[0];
-  const col = {};
+  let headers = values[0];
+  let col = {};
+  headers.forEach(function(h, i) { col[String(h)] = i + 1; });
+  if (!col["මාරුවී ගිය ඒකකය / ස්ථානය"]) {
+    const newCol = sheet.getLastColumn() + 1;
+    sheet.getRange(1, newCol).setValue("මාරුවී ගිය ඒකකය / ස්ථානය");
+    col["මාරුවී ගිය ඒකකය / ස්ථානය"] = newCol;
+  }
+  col = {};
+  headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
   headers.forEach(function(h, i) { col[String(h)] = i + 1; });
   const regCol = col["රෙජි අංකය"];
   const rowIndex = values.findIndex(function(row, i) {
@@ -688,6 +699,7 @@ function updateSoldierRegister_(params) {
   if (rowIndex < 1) throw new Error("මෙම රෙජි අංකය ලියාපදිංචියේ හමු නොවීය.");
   const rowNumber = rowIndex + 1;
   sheet.getRange(rowNumber, col["සේවය කරන ස්ථානය"]).setValue(servicePlace);
+  sheet.getRange(rowNumber, col["මාරුවී ගිය ඒකකය / ස්ථානය"]).setValue(transferLocation);
   sheet.getRange(rowNumber, col["සේවයේ තත්ත්වය"]).setValue(serviceStatus);
   sheet.getRange(rowNumber, col["ඒකකය තුළ ඇති/නැති"]).setValue(formHeld);
   if (col["අවසන් යාවත්කාලීනය"]) sheet.getRange(rowNumber, col["අවසන් යාවත්කාලීනය"]).setValue(new Date());
