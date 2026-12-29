@@ -660,31 +660,67 @@ function addSoldier_(params) {
   const serviceStatus = String(params.serviceStatus || "").trim();
   const formHeld = String(params.formHeld || "").trim();
   const notes = String(params.notes || "").trim();
+
   if (!regNo || !rank || !name) throw new Error("රෙජි අංකය, නිලය සහ සම්පූර්ණ නම අනිවාර්යයි.");
-  if (whatsapp.length > 30) throw new Error("WhatsApp අංකය නිවැරදිව ඇතුළත් කරන්න.");
+  if (whatsapp.length > 30) throw new Error("WhatsApp අංකය අක්ෂර 30කට වඩා දිගු විය නොහැක.");
   if (notes.length > 1000) throw new Error("සටහන් අක්ෂර 1000කට වඩා දිගු විය නොහැක.");
   if (["ඒකකය තුළ", "අරෙසේ", "තාවකාලික යාකිරීම්"].indexOf(servicePlace) < 0) throw new Error("සේවය කරන ස්ථානය තෝරන්න.");
   if (["සක්‍රීය සේවය", "විශ්‍රාම", "වැරසසේමු"].indexOf(serviceStatus) < 0) throw new Error("සේවයේ තත්ත්වය තෝරන්න.");
   if (["ඇත", "නැත"].indexOf(formHeld) < 0) throw new Error("යුආඋ 01 පත් තත්ත්වය තෝරන්න.");
 
   const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  lock.waitLock(30000);
   try {
     const sheet = getDatabase_().getSheetByName("යුආඋ 01 පත්");
     if (!sheet) throw new Error("යුආඋ 01 පත් Sheet ටැබ් එක හමු නොවීය.");
-    let lastCol = sheet.getLastColumn();
-    if (lastCol < 1) throw new Error("යුආඋ 01 පත් Sheet එකේ ශීර්ෂ පේළිය නොමැත.");
-    let headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function(h) { return String(h || "").trim(); });
-    const required = ["රෙජි අංකය", "නිලය", "නම", "WhatsApp අංකය", "සේවය කරන ස්ථානය", "සේවයේ තත්ත්වය", "ඒකකය තුළ ඇති/නැති"];
-    required.forEach(function(header) {
-      if (headers.indexOf(header) < 0) throw new Error("Google Sheet හි '" + header + "' තීරුව නොමැත.");
-    });
-    if (headers.indexOf("සටහන්") < 0) {
-      lastCol++;
-      sheet.getRange(1, lastCol).setValue("සටහන්");
-      headers.push("සටහන්");
+    if (sheet.getLastRow() < 1 || sheet.getLastColumn() < 1) {
+      throw new Error("යුආඋ 01 පත් Sheet එකේ ශීර්ෂ පේළිය නොමැත.");
     }
-    const regCol = headers.indexOf("රෙජි අංකය") + 1;
+
+    // Ignore harmless spaces around header text and slashes in older sheet versions.
+    const normalize = function(value) {
+      return String(value || "").replace(/\\s+/g, "").trim();
+    };
+    const canonical = {
+      "රෙජිඅංකය": "රෙජි අංකය",
+      "නිලය": "නිලය",
+      "නම": "නම",
+      "WhatsAppඅංකය": "WhatsApp අංකය",
+      "සේවයකරනස්ථානය": "සේවය කරන ස්ථානය",
+      "මාරුවීගියඒකකය/ස්ථානය": "මාරුවී ගිය ඒකකය / ස්ථානය",
+      "සේවයේතත්ත්වය": "සේවයේ තත්ත්වය",
+      "ඒකකයතුළඇති/නැති": "ඒකකය තුළ ඇති/නැති",
+      "නිර්මාණයකළදිනය": "නිර්මාණය කළ දිනය",
+      "අවසන්යාවත්කාලීනය": "අවසන් යාවත්කාලීනය",
+      "සටහන්": "සටහන්"
+    };
+    const required = [
+      "රෙජි අංකය", "නිලය", "නම", "WhatsApp අංකය",
+      "සේවය කරන ස්ථානය", "සේවයේ තත්ත්වය", "ඒකකය තුළ ඇති/නැති"
+    ];
+    let lastCol = sheet.getLastColumn();
+    let headers = sheet.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
+    let headerIndex = {};
+    headers.forEach(function(header, index) {
+      const key = canonical[normalize(header)] || String(header || "").trim();
+      if (key) headerIndex[key] = index;
+    });
+
+    // Add any missing columns at the end; existing rows and data remain untouched.
+    const ensureHeaders = required.concat([
+      "මාරුවී ගිය ඒකකය / ස්ථානය", "නිර්මාණය කළ දිනය",
+      "අවසන් යාවත්කාලීනය", "සටහන්"
+    ]);
+    ensureHeaders.forEach(function(header) {
+      if (headerIndex[header] === undefined) {
+        lastCol++;
+        sheet.getRange(1, lastCol).setValue(header);
+        headers.push(header);
+        headerIndex[header] = lastCol - 1;
+      }
+    });
+
+    const regCol = headerIndex["රෙජි අංකය"] + 1;
     const lastRow = sheet.getLastRow();
     if (lastRow >= 2) {
       const existing = sheet.getRange(2, regCol, lastRow - 1, 1).getDisplayValues();
@@ -693,6 +729,7 @@ function addSoldier_(params) {
       });
       if (duplicate) throw new Error("මෙම රෙජි අංකය දැනටමත් ලියාපදිංචි කර ඇත.");
     }
+
     const now = new Date();
     const record = {
       "රෙජි අංකය": regNo,
@@ -707,9 +744,11 @@ function addSoldier_(params) {
       "අවසන් යාවත්කාලීනය": now,
       "සටහන්": notes
     };
-    sheet.appendRow(headers.map(function(header) {
-      return Object.prototype.hasOwnProperty.call(record, header) ? record[header] : "";
-    }));
+    const row = headers.map(function(header) {
+      const key = canonical[normalize(header)] || String(header || "").trim();
+      return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : "";
+    });
+    sheet.getRange(sheet.getLastRow() + 1, 1, 1, headers.length).setValues([row]);
     SpreadsheetApp.flush();
     return { success: true, regNo: regNo, rowNumber: sheet.getLastRow() };
   } finally {
