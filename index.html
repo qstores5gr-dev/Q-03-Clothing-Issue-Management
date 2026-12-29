@@ -357,6 +357,7 @@ main{background:#87ceeb!important}
 /* TEMP: hide instructional helper notes throughout the app; keep live voucher status visible */
 .module-note{display:none!important}#voucherStatus.module-note{display:block!important}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
 <body>
 <div class="app">
@@ -959,14 +960,15 @@ function renderModule(page){
    '<section class="module-card"><h3>'+(is2?'රෙදිපිළි II':'රෙදිපිළි III')+' භාරගැනීම් ඉතිහාසය</h3><div class="search-row"><input type="search" placeholder="සෙවීම..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="'+(is2?'loadLedger2ReturnHistory()':'loadLedger3ReturnHistory()')+'">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['අංකය','දිනය','රෙජි අංකය','නිලය','නම','භාණ්ඩ වර්ගය','ප්‍රමාණය'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="'+(is2?'ledger2HistoryBody':'ledger3HistoryBody')+'"><tr><td class="empty-row" colspan="7">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
  }else if(page==='reports'){
   html='<div class="module-note">මෙහි පෙන්වන්නේ උපකරණ පාලන නිලධාරි විසින් අනුමත කළ සෙබළුන්ගේ නිකුත් කිරීමේ ඉල්ලීම් පමණි. WhatsApp දැනුම්දීම අතින් යවන්න. සෙබළා සැබෑවට භාණ්ඩ ලබාගත් පසු පමණක් “නිකුත් කළෙමි” ඔබන්න. WhatsApp පණිවිඩය යැවීමෙන් තොගය අඩු නොවේ.</div>'+
-   '<section class="module-card"><h3>උපකරණ පාලන නිලධාරි අනුමත කළ රෙදිපිළි ඉල්ලීම්</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="loadApprovedIssueReports()">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','අනුමත ප්‍රමාණය','WhatsApp','නිකුත් කිරීම'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="approvedIssueBody"><tr><td class="empty-row" colspan="9">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
+   '<section class="module-card"><h3>උපකරණ පාලන නිලධාරි අනුමත කළ රෙදිපිළි ඉල්ලීම්</h3><div class="search-row"><input type="search" placeholder="ඉල්ලුම් අංකය / රෙජි අංකය / නම සොයන්න..." oninput="filterTable(this)"><button class="action-btn secondary" type="button" onclick="loadApprovedIssueReports()">↻ යාවත්කාලීන</button></div><div class="table-wrap"><table class="data-table"><thead><tr>'+['ඉල්ලුම් අංකය','දිනය','රෙජි අංකය','නිලය','නම','රෙදිපිළි වර්ගය','අනුමත ප්‍රමාණය','WhatsApp','නිකුත් කිරීම'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody id="approvedIssueBody"><tr><td class="empty-row" colspan="9">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>+
+   '<section class="module-card"><h3>සැබෑවට නිකුත් කළ රෙදිපිළි – Excel වාර්තාව</h3><div class="form-grid"><div class="field"><label for="actualIssueTypeFilter">රෙදිපිළි වර්ගය තෝරන්න</label><select id="actualIssueTypeFilter" onchange="filterActualIssueRows()"><option value="">දත්ත ලබාගනිමින්...</option></select></div><div class="field"><label>තෝරාගත් වාර්තාවේ සෙබළුන් ගණන</label><input id="actualIssuePeopleCount" type="text" readonly value="0"></div><div class="field"><label>නිකුත් කළ මුළු ප්‍රමාණය</label><input id="actualIssueTotalQty" type="text" readonly value="0"></div></div><div class="form-footer" style="justify-content:flex-start"><button class="action-btn secondary" type="button" onclick="loadActualIssueExcelData()">↻ යාවත්කාලීන</button><button class="action-btn" id="actualIssueExcelButton" type="button" onclick="exportActualIssueExcel()" disabled>Excel ලේඛනය ලබාගන්න</button></div><div class="table-wrap" style="margin-top:14px"><table class="data-table"><thead><tr><th>අ/අ</th><th>න/රෙජි අංකය</th><th>නම</th><th>නිකුත් කරන ලද රෙදිපිළි වර්ගය</th><th>නිකුත් කළ ප්‍රමාණය</th></tr></thead><tbody id="actualIssuePreviewBody"><tr><td class="empty-row" colspan="5">දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>'';
  }
  host.innerHTML=html;
  if(page==='requests')loadBulkRequestHistory();
  if(page==='receipts'){loadReceiptClothingTypes();loadReceiptHistory();}
  if(page==='rq')loadRqQueue();
  if(page==='qm')loadQmQueue();
- if(page==='reports')loadApprovedIssueReports();
+ if(page==='reports'){loadApprovedIssueReports();loadActualIssueExcelData();}
 
  if(page==='issueRequests'){loadAvailableClothingTypes();loadIssueRequestHistory();}
  if(page==='ledger2')loadLedger2ReturnHistory();
@@ -1195,6 +1197,52 @@ logoInput.addEventListener('change',()=>{
  reader.onload=()=>{logoImage.src=reader.result;logoImage.hidden=false;logoPlaceholder.hidden=true;try{localStorage.setItem('q03_unit_logo',reader.result);}catch(e){alert('මෙම Browser එකේ ලාංඡනය Save කිරීමට ඉඩ ප්‍රමාණවත් නැහැ.');}};
  reader.readAsDataURL(file);
 });
+
+
+function loadActualIssueExcelData(){
+ const body=document.getElementById('actualIssuePreviewBody');if(!body)return;
+ body.innerHTML='<tr><td class="empty-row" colspan="5">සැබෑ නිකුත් කිරීම් ලබාගනිමින්...</td></tr>';
+ q03CallApi('actualClothingIssueHistory',{},rows=>{
+  window.q03ActualIssueRows=Array.isArray(rows)?rows:[];
+  const select=document.getElementById('actualIssueTypeFilter');if(!select)return;
+  const types=[...new Set(window.q03ActualIssueRows.map(r=>String(r.clothingType||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'si'));
+  select.innerHTML='<option value="">රෙදිපිළි වර්ගය තෝරන්න...</option>'+types.map(t=>'<option value="'+escapeHtml(t)+'">'+escapeHtml(t)+'</option>').join('');
+  if(!types.length){body.innerHTML='<tr><td class="empty-row" colspan="5">තවම සැබෑ නිකුත් කිරීම් සටහන් වී නැත.</td></tr>';document.getElementById('actualIssueExcelButton').disabled=true;updateActualIssueTotals([]);return;}
+  select.value=types.length===1?types[0]:'';
+  filterActualIssueRows();
+ },e=>{body.innerHTML='<tr><td class="empty-row" colspan="5">'+escapeHtml(e.message)+'</td></tr>';});
+}
+function filterActualIssueRows(){
+ const select=document.getElementById('actualIssueTypeFilter'),body=document.getElementById('actualIssuePreviewBody');if(!select||!body)return;
+ const type=select.value,all=window.q03ActualIssueRows||[],rows=type?all.filter(r=>r.clothingType===type):[];
+ body.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(r.regNo)+'</td><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.clothingType)+'</td><td>'+Number(r.quantity||0)+'</td></tr>').join(''):'<tr><td class="empty-row" colspan="5">'+(type?'මෙම රෙදිපිළි වර්ගයට සැබෑ නිකුත් කිරීම් නැත.':'Excel වාර්තාව සකස් කිරීමට රෙදිපිළි වර්ගයක් තෝරන්න.')+'</td></tr>';
+ updateActualIssueTotals(rows);
+ const button=document.getElementById('actualIssueExcelButton');if(button)button.disabled=!rows.length;
+}
+function updateActualIssueTotals(rows){
+ const people=document.getElementById('actualIssuePeopleCount'),total=document.getElementById('actualIssueTotalQty');
+ if(people)people.value=String(rows.length);
+ if(total)total.value=String(rows.reduce((sum,r)=>sum+Number(r.quantity||0),0));
+}
+async function exportActualIssueExcel(){
+ const select=document.getElementById('actualIssueTypeFilter'),type=select&&select.value;
+ const all=window.q03ActualIssueRows||[],rows=all.filter(r=>r.clothingType===type);
+ if(!type||!rows.length){alert('Excel ලේඛනය සකස් කිරීමට රෙදිපිළි වර්ගයක් තෝරන්න.');return;}
+ if(typeof ExcelJS==='undefined'){alert('Excel පහසුකම තවම Load වී නැහැ. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.');return;}
+ const total=rows.reduce((sum,r)=>sum+Number(r.quantity||0),0),title=type+' - ප්‍රමාණය '+total;
+ const workbook=new ExcelJS.Workbook();workbook.creator='LOGISTIC SECTION – 5 GR';workbook.subject='සැබෑ රෙදිපිළි නිකුත් කිරීම්';workbook.created=new Date();
+ const sheet=workbook.addWorksheet('නිකුත් කිරීම්',{pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.3,right:0.3,top:0.5,bottom:0.6,header:0.2,footer:0.3}}});
+ sheet.mergeCells('A1:F1');sheet.getCell('A1').value=title;sheet.getCell('A1').font={name:'Iskoola Pota',size:16,bold:true};sheet.getCell('A1').alignment={horizontal:'center',vertical:'middle'};sheet.getRow(1).height=32;
+ sheet.mergeCells('A2:F2');sheet.getCell('A2').value='LOGISTIC SECTION – 5 GR';sheet.getCell('A2').font={name:'Arial',size:11,bold:true};sheet.getCell('A2').alignment={horizontal:'center'};
+ sheet.addRow([]);
+ const header=sheet.addRow(['අ/අ','න/රෙජි අංකය','නම','නිකුත් කරන ලද රෙදිපිළි වර්ගය','නිකුත් කළ ප්‍රමාණය','අත්සන']);header.height=30;
+ header.eachCell(c=>{c.font={name:'Iskoola Pota',size:11,bold:true};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}};});
+ rows.forEach((r,i)=>{const row=sheet.addRow([i+1,r.regNo,r.name,r.clothingType,Number(r.quantity||0),'']);row.height=28;row.eachCell({includeEmpty:true},c=>{c.font={name:'Iskoola Pota',size:11};c.alignment={vertical:'middle',horizontal:c.col===1||c.col===5||c.col===6?'center':'left',wrapText:true};c.border={top:{style:'thin'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}};});});
+ const totalRow=sheet.addRow(['','','','මුළු ප්‍රමාණය',total,'']);totalRow.eachCell({includeEmpty:true},c=>{c.font={name:'Iskoola Pota',size:11,bold:true};c.alignment={horizontal:'center',vertical:'middle'};c.border={top:{style:'double'},bottom:{style:'thin'},left:{style:'thin'},right:{style:'thin'}};});
+ sheet.columns=[{width:8},{width:20},{width:28},{width:34},{width:18},{width:24}];sheet.views=[{state:'frozen',ySplit:4}];sheet.pageSetup.printArea='A1:F'+sheet.rowCount;sheet.headerFooter={oddFooter:'&LLOGISTIC SECTION – 5 GR&CPage &P of &N&R'};
+ const buffer=await workbook.xlsx.writeBuffer(),blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ const safe=type.replace(/[\\/:*?"<>|]/g,'_');a.href=url;a.download=safe+'_'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
 
 </script>
 <script>
