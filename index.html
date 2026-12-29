@@ -356,6 +356,25 @@ main{background:#87ceeb!important}
 
 /* TEMP: hide instructional helper notes throughout the app; keep live voucher status visible */
 .module-note{display:none!important}#voucherStatus.module-note{display:block!important}
+
+/* Custom larger military-themed main menu symbols */
+.menu-symbol{width:40px;height:40px;min-width:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(145deg,#244f79,#102a49);border:1px solid #527da5;box-shadow:inset 0 1px 0 #ffffff22,0 3px 9px #06162966}
+.menu-symbol svg{width:29px;height:29px;fill:none;stroke:#f1c96b;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.menu-symbol.dashboard-symbol svg rect{fill:#7fc8f2;stroke:#f1c96b;stroke-width:1.2}
+.menu-symbol.rank-symbol svg{fill:#f1c96b;stroke:#ffe8a6;stroke-width:1}
+.menu-symbol.rq-symbol svg{fill:#dcecff;stroke:#f1c96b;stroke-width:1.8}
+.menu-symbol.rq-symbol svg .cut{fill:none;stroke:#244f79;stroke-width:2.2}
+.menu-symbol.rq-symbol svg .emblem{fill:#f1c96b;stroke:#fff0bd;stroke-width:1}
+.menu-symbol.computer-symbol svg{fill:#8bcdf4;stroke:#f1c96b}
+.menu-symbol.uniform-symbol svg{fill:#c5d8e9;stroke:#f1c96b}
+.menu-symbol.boots-symbol svg{fill:#b7c8d8;stroke:#f1c96b}
+.menu-symbol.medal-symbol svg{fill:#e6bd56;stroke:#fff0bd}
+.menu-symbol.register-symbol svg{fill:#dcecff;stroke:#f1c96b}
+.sidebar .nav>button{gap:13px;min-height:58px}
+.sidebar .nav>button .menu-symbol{flex:none}
+.sidebar .nav>button:hover .menu-symbol,.sidebar .nav>button.active .menu-symbol{background:linear-gradient(145deg,#315f8c,#173b65);border-color:#f1c96b;transform:translateY(-1px);box-shadow:0 0 0 2px #d6ad4230,0 5px 12px #06162988}
+@media(max-width:680px){.sidebar .nav>button{min-height:52px;gap:8px}.menu-symbol{width:34px;height:34px;min-width:34px;border-radius:10px}.menu-symbol svg{width:25px;height:25px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
@@ -365,11 +384,11 @@ main{background:#87ceeb!important}
  <div class="brand"><div><label class="crest logo-pick" title="ලාංඡනය Upload කරන්න"><span id="logoPlaceholder">＋</span><img id="unitLogo" alt="ඒකකයේ ලාංඡනය" hidden><input id="logoUpload" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="logo-help">ලාංඡනය Upload කරන්න</div></div><div><strong>යු.ආ.උ 03<br>රෙදිපිළි නිකුත් කිරීම</strong><small>LOGISTIC SECTION – 5 GR</small></div></div>
  <div class="nav-title">ප්‍රධාන මෙනුව</div>
  <nav class="nav">
-  <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
-  <button data-page="qm"><span class="ico">◈</span>උපකරණ පාලන නිලධාරි</button>
-  <button data-page="rq"><span class="ico">◉</span>රෙඋපාසැමේ</button>
-  <button data-page="operator"><span class="ico">▣</span>Computer Operator</button>
-  <button id="clothToggle" aria-expanded="false" aria-controls="clothSub"><span class="ico">▤</span>රෙදිපිළි I <span class="chev">›</span></button>
+  <button class="active" data-page="dashboard"><span class="menu-symbol dashboard-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="6" width="15" height="15" rx="3"/><rect x="27" y="6" width="15" height="15" rx="3"/><rect x="6" y="27" width="15" height="15" rx="3"/><rect x="27" y="27" width="15" height="15" rx="3"/></svg></span>Dashboard</button>
+  <button data-page="qm"><span class="menu-symbol rank-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5l3.1 6.2 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z"/><path d="M10 25l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/><path d="M38 25l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/></svg></span>උපකරණ පාලන නිලධාරි</button>
+  <button data-page="rq"><span class="menu-symbol rq-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4l17 7v12c0 10.5-7 17-17 21C14 40 7 33.5 7 23V11z"/><path d="M13 15h22M12 21h24M14 27h20" class="cut"/><path d="M24 9l2.5 4 4.5.8-3.2 3.1.7 4.4-4.5-2.1-4.5 2.1.7-4.4-3.2-3.1 4.5-.8z" class="emblem"/></svg></span>රෙඋපාසැමේ</button>
+  <button data-page="operator"><span class="menu-symbol computer-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="7" width="36" height="27" rx="3"/><path d="M19 41h10M24 34v7M3 41h42"/></svg></span>Computer Operator</button>
+  <button id="clothToggle" aria-expanded="false" aria-controls="clothSub"><span class="menu-symbol uniform-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M16 7l8 5 8-5 10 7-5 10-5-3v20H16V21l-5 3-5-10z"/><path d="M16 7l8 5-5 8-7-6M32 7l-8 5 5 8 7-6M24 12v29"/></svg></span>රෙදිපිළි I <span class="chev">›</span></button>
   <div class="sub" id="clothSub" hidden>
    <button data-page="requests">රෙදිපිළි ඉල්ලුම් කිරීම</button>
    <button data-page="receipts">රෙදිපිළි ලැබීම්</button>
@@ -377,9 +396,9 @@ main{background:#87ceeb!important}
    <button data-page="stock">ගබඩාව තුළ පවතින තොග විස්තර</button>
    <button data-page="voucher02">යුආපොදු 02 පත්‍රිකා මුද්‍රණය</button>
   </div>
-  <button data-page="ledger2"><span class="ico">▧</span>රෙදිපිළි II</button>
-  <button data-page="ledger3"><span class="ico">✧</span>රෙදිපිළි III</button>
-  <button data-page="soldiers"><span class="ico">♙</span>යුආඋ 01 පත්</button>
+  <button data-page="ledger2"><span class="menu-symbol boots-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 7h12v20l5 5 9 2 4 5v3H7v-8l4-5-3-4z"/><path d="M27 7h12v20l5 5 2 2v6H25v-8l4-5-2-4z"/><path d="M8 36h30M27 36h17"/></svg></span>රෙදිපිළි II</button>
+  <button data-page="ledger3"><span class="menu-symbol medal-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 5h9l5 17-8 4zM26 5h9l-6 21-8-4z"/><circle cx="24" cy="31" r="10"/><path d="M24 24l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/></svg></span>රෙදිපිළි III</button>
+  <button data-page="soldiers"><span class="menu-symbol register-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="5" width="34" height="38" rx="4"/><circle cx="24" cy="17" r="6"/><path d="M13 33c1.5-6 6-9 11-9s9.5 3 11 9M14 38h20"/></svg></span>යුආඋ 01 පත්</button>
  </nav>
 </aside>
 <main>
