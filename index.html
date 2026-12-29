@@ -655,12 +655,13 @@ function renderSoldierRegister(){
  body.innerHTML=q03SoldierRegister.map((s,i)=>{
   const editing=q03EditingSoldierIndex===i;
   const search=[s.regNo,s.rank,s.name,s.whatsapp,s.servicePlace,s.transferLocation,s.serviceStatus,s.formHeld].join(' ').toLowerCase();
+  const whatsapp=editing?'<input id="soldierWhatsapp_'+i+'" type="tel" maxlength="30" placeholder="07XXXXXXXX හෝ +947XXXXXXXX" value="'+escapeHtml(s.whatsapp||'')+'">':escapeHtml(s.whatsapp||'—');
   const place=editing?'<select id="soldierPlace_'+i+'">'+placeOptions.map(v=>'<option '+(s.servicePlace===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':escapeHtml(s.servicePlace||'—');
   const transfer=editing?'<input id="soldierTransfer_'+i+'" type="text" maxlength="200" placeholder="මාරුවී ගිය ඒකකය / ස්ථානය" value="'+escapeHtml(s.transferLocation||'')+'">':escapeHtml(s.transferLocation||'—');
   const status=editing?'<select id="soldierStatus_'+i+'">'+statusOptions.map(v=>'<option '+(s.serviceStatus===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':escapeHtml(s.serviceStatus||'—');
   const held=editing?'<select id="soldierHeld_'+i+'">'+heldOptions.map(v=>'<option '+(s.formHeld===v?'selected':'')+'>'+v+'</option>').join('')+'</select>':escapeHtml(s.formHeld||'—');
   const action=editing?'<button class="action-btn" type="button" onclick="saveSoldierRegisterRow('+i+')">සුරකින්න</button> <button class="action-btn secondary" type="button" onclick="cancelSoldierRegisterEdit()">අවලංගු</button>':'<button class="action-btn secondary" type="button" onclick="editSoldierRegisterRow('+i+')">✎ වෙනස් කරන්න</button>';
-  return '<tr data-search="'+escapeHtml(search)+'"><td>'+escapeHtml(s.regNo)+'</td><td>'+escapeHtml(s.rank)+'</td><td>'+escapeHtml(s.name)+'</td><td>'+escapeHtml(s.whatsapp)+'</td><td>'+place+'</td><td>'+transfer+'</td><td>'+status+'</td><td>'+held+'</td><td>'+action+'</td></tr>';
+  return '<tr data-search="'+escapeHtml(search)+'"><td>'+escapeHtml(s.regNo)+'</td><td>'+escapeHtml(s.rank)+'</td><td>'+escapeHtml(s.name)+'</td><td>'+whatsapp+'</td><td>'+place+'</td><td>'+transfer+'</td><td>'+status+'</td><td>'+held+'</td><td>'+action+'</td></tr>';
  }).join('');
  filterSoldierRegister(document.getElementById('soldierRegisterSearch')?.value||'');
 }
@@ -680,10 +681,12 @@ function saveSoldierRegisterRow(index){
  const serviceStatus=document.getElementById('soldierStatus_'+index).value;
  const formHeld=document.getElementById('soldierHeld_'+index).value;
  const transferLocation=document.getElementById('soldierTransfer_'+index).value.trim();
+ const whatsapp=(document.getElementById('soldierWhatsapp_'+index)?.value||'').trim();
+ if(whatsapp.length>30){alert('WhatsApp අංකය අක්ෂර 30කට වඩා දිගු විය නොහැක.');return;}
  const buttons=document.querySelectorAll('#soldierRegisterBody tr')[index]?.querySelectorAll('button');
  if(buttons)buttons.forEach(b=>b.disabled=true);
  q03PostApi('updateSoldierRegister',{
-  regNo:soldier.regNo,servicePlace:servicePlace,transferLocation:transferLocation,serviceStatus:serviceStatus,formHeld:formHeld
+  regNo:soldier.regNo,whatsapp:whatsapp,servicePlace:servicePlace,transferLocation:transferLocation,serviceStatus:serviceStatus,formHeld:formHeld
  },function(){
   alert('සෙබළාගේ තොරතුරු Google Sheet එකේ සාර්ථකව යාවත්කාලීන කළා.');
   loadSoldierRegister();
