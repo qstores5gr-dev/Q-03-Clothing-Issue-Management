@@ -303,6 +303,8 @@ function doGet(e) {
       result = { success: true, data: getIssueWorkflowRows_("qm") };
     } else if (action === "approvedIssueReports") {
       result = { success: true, data: getIssueWorkflowRows_("approved") };
+    } else if (action === "actualClothingIssueHistory") {
+      result = { success: true, data: getActualClothingIssueHistory() };
     } else {
       throw new Error("නොදන්නා API ක්‍රියාවකි.");
     }
@@ -380,6 +382,22 @@ function saveClothingIssueRequest_(params) {
     SpreadsheetApp.flush();
     return { success: true, requestNo: requestNo, itemCount: records.length };
   } finally { lock.releaseLock(); }
+}
+
+
+function getActualClothingIssueHistory() {
+  const rows=getSheetRows("සැබෑ නිකුත් කිරීම්");
+  return rows.map(function(row) {
+    const date=row["දිනය"];
+    return {
+      issueNo:String(row["නිකුත් අංකය"]||""),
+      date:date instanceof Date?Utilities.formatDate(date,Session.getScriptTimeZone(),"dd/MM/yyyy"):String(date||""),
+      regNo:String(row["භාරගත් රෙජි අංකය"]||row["රෙජි අංකය"]||""),
+      name:String(row["භාරගත් පුද්ගලයාගේ නම"]||row["නියමිත සෙබළාගේ නම"]||""),
+      clothingType:String(row["රෙදිපිළි වර්ගය"]||""),
+      quantity:Number(row["නිකුත් කළ ප්‍රමාණය"])||0
+    };
+  }).filter(function(row){return row.issueNo&&row.clothingType&&row.quantity>0;}).reverse();
 }
 
 function getClothingIssueRequestHistory() {
