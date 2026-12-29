@@ -781,38 +781,45 @@ function updateSoldierRegister_(params) {
   const allowedHeld = ["ඇත", "නැත"];
   const servicePlace = String(params.servicePlace || "").trim();
   const transferLocation = String(params.transferLocation || "").trim();
+  const whatsapp = String(params.whatsapp || "").trim();
   if (transferLocation.length > 200) throw new Error("මාරුවී ගිය ස්ථානය අක්ෂර 200කට වඩා දිගු විය නොහැක.");
+  if (whatsapp.length > 30) throw new Error("WhatsApp අංකය අක්ෂර 30කට වඩා දිගු විය නොහැක.");
   const serviceStatus = String(params.serviceStatus || "").trim();
   const formHeld = String(params.formHeld || "").trim();
   if (allowedPlace.indexOf(servicePlace) < 0 || allowedStatus.indexOf(serviceStatus) < 0 || allowedHeld.indexOf(formHeld) < 0) {
     throw new Error("තෝරාගත් සේවා තොරතුරු වලංගු නැත.");
   }
   const sheet = getDatabase_().getSheetByName("යුආඋ 01 පත්");
+  if (!sheet) throw new Error("යුආඋ 01 පත් පත්‍රය හමු නොවීය.");
   const values = sheet.getDataRange().getValues();
+  if (!values.length) throw new Error("සෙබළුන්ගේ ලියාපදිංචි ශීර්ෂ පේළිය හමු නොවීය.");
   let headers = values[0];
   let col = {};
-  headers.forEach(function(h, i) { col[String(h)] = i + 1; });
+  headers.forEach(function(h, i) { col[String(h).trim()] = i + 1; });
   if (!col["මාරුවී ගිය ඒකකය / ස්ථානය"]) {
     const newCol = sheet.getLastColumn() + 1;
     sheet.getRange(1, newCol).setValue("මාරුවී ගිය ඒකකය / ස්ථානය");
-    col["මාරුවී ගිය ඒකකය / ස්ථානය"] = newCol;
   }
-  col = {};
   headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
-  headers.forEach(function(h, i) { col[String(h)] = i + 1; });
+  col = {};
+  headers.forEach(function(h, i) { col[String(h).trim()] = i + 1; });
   const regCol = col["රෙජි අංකය"];
+  const whatsappCol = col["WhatsApp අංකය"];
+  if (!regCol) throw new Error("රෙජි අංකය තීරුව හමු නොවීය.");
+  if (!whatsappCol) throw new Error("WhatsApp අංකය තීරුව හමු නොවීය.");
   const rowIndex = values.findIndex(function(row, i) {
     return i > 0 && String(row[regCol - 1] || "").trim().toLowerCase() === regNo.toLowerCase();
   });
   if (rowIndex < 1) throw new Error("මෙම රෙජි අංකය ලියාපදිංචියේ හමු නොවීය.");
   const rowNumber = rowIndex + 1;
+  sheet.getRange(rowNumber, whatsappCol).setValue(whatsapp);
   sheet.getRange(rowNumber, col["සේවය කරන ස්ථානය"]).setValue(servicePlace);
   sheet.getRange(rowNumber, col["මාරුවී ගිය ඒකකය / ස්ථානය"]).setValue(transferLocation);
   sheet.getRange(rowNumber, col["සේවයේ තත්ත්වය"]).setValue(serviceStatus);
   sheet.getRange(rowNumber, col["ඒකකය තුළ ඇති/නැති"]).setValue(formHeld);
   if (col["අවසන් යාවත්කාලීනය"]) sheet.getRange(rowNumber, col["අවසන් යාවත්කාලීනය"]).setValue(new Date());
   SpreadsheetApp.flush();
-  return { success: true, regNo: regNo };
+  return { success: true, regNo: regNo, whatsapp: whatsapp };
 }
 
 /** Look up a soldier's registered rank and name by registration number. */
