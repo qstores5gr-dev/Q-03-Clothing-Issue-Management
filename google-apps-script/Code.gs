@@ -619,7 +619,7 @@ function doPost(e) {
   let result;
   try {
     if (!/^q03_[A-Za-z0-9_]+$/.test(token)) throw new Error("ආරක්ෂක ටෝකනය වලංගු නැත.");
-    if (String(params.action || "") === "saveLedger2Return") {
+    if (String(params.action || "") === "addSoldier") {\n      result = addSoldier_(params);\n    } else if (String(params.action || "") === "saveLedger2Return") {
       result = saveLedger2Return_(params);
     } else if (String(params.action || "") === "saveLedger3Return") {
       result = saveLedger3Return_(params);
@@ -646,6 +646,73 @@ function doPost(e) {
   const payload = JSON.stringify({ token: token, result: result }).replace(/</g, "\\u003c");
   return HtmlService.createHtmlOutput('<!doctype html><html><body><script>window.top.postMessage(' + payload + ', "*");</script></body></html>')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/** Register a new soldier in the existing soldier register without resetting any sheet data. */
+function addSoldier_(params) {
+  const regNo = String(params.regNo || "").trim();
+  const rank = String(params.rank || "").trim();
+  const name = String(params.name || "").trim();
+  const whatsapp = String(params.whatsapp || "").trim();
+  const servicePlace = String(params.servicePlace || "").trim();
+  const serviceStatus = String(params.serviceStatus || "").trim();
+  const formHeld = String(params.formHeld || "").trim();
+  const notes = String(params.notes || "").trim();
+  if (!regNo || !rank || !name) throw new Error("රෙජි අංකය, නිලය සහ සම්පූර්ණ නම අනිවාර්යයි.");
+  if (whatsapp.length > 30) throw new Error("WhatsApp අංකය නිවැරදිව ඇතුළත් කරන්න.");
+  if (notes.length > 1000) throw new Error("සටහන් අක්ෂර 1000කට වඩා දිගු විය නොහැක.");
+  if (["ඒකකය තුළ", "අරෙසේ", "තාවකාලික යාකිරීම්"].indexOf(servicePlace) < 0) throw new Error("සේවය කරන ස්ථානය තෝරන්න.");
+  if (["සක්‍රීය සේවය", "විශ්‍රාම", "වැරසසේමු"].indexOf(serviceStatus) < 0) throw new Error("සේවයේ තත්ත්වය තෝරන්න.");
+  if (["ඇත", "නැත"].indexOf(formHeld) < 0) throw new Error("යුආඋ 01 පත් තත්ත්වය තෝරන්න.");
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sheet = getDatabase_().getSheetByName("යුආඋ 01 පත්");
+    if (!sheet) throw new Error("යුආඋ 01 පත් Sheet ටැබ් එක හමු නොවීය.");
+    let lastCol = sheet.getLastColumn();
+    if (lastCol < 1) throw new Error("යුආඋ 01 පත් Sheet එකේ ශීර්ෂ පේළිය නොමැත.");
+    let headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(function(h) { return String(h || "").trim(); });
+    const required = ["රෙජි අංකය", "නිලය", "නම", "WhatsApp අංකය", "සේවය කරන ස්ථානය", "සේවයේ තත්ත්වය", "ඒකකය තුළ ඇති/නැති"];
+    required.forEach(function(header) {
+      if (headers.indexOf(header) < 0) throw new Error("Google Sheet හි '" + header + "' තීරුව නොමැත.");
+    });
+    if (headers.indexOf("සටහන්") < 0) {
+      lastCol++;
+      sheet.getRange(1, lastCol).setValue("සටහන්");
+      headers.push("සටහන්");
+    }
+    const regCol = headers.indexOf("රෙජි අංකය") + 1;
+    const lastRow = sheet.getLastRow();
+    if (lastRow >= 2) {
+      const existing = sheet.getRange(2, regCol, lastRow - 1, 1).getDisplayValues();
+      const duplicate = existing.some(function(row) {
+        return String(row[0] || "").trim().toLowerCase() === regNo.toLowerCase();
+      });
+      if (duplicate) throw new Error("මෙම රෙජි අංකය දැනටමත් ලියාපදිංචි කර ඇත.");
+    }
+    const now = new Date();
+    const record = {
+      "රෙජි අංකය": regNo,
+      "නිලය": rank,
+      "නම": name,
+      "WhatsApp අංකය": whatsapp,
+      "සේවය කරන ස්ථානය": servicePlace,
+      "මාරුවී ගිය ඒකකය / ස්ථානය": "",
+      "සේවයේ තත්ත්වය": serviceStatus,
+      "ඒකකය තුළ ඇති/නැති": formHeld,
+      "නිර්මාණය කළ දිනය": now,
+      "අවසන් යාවත්කාලීනය": now,
+      "සටහන්": notes
+    };
+    sheet.appendRow(headers.map(function(header) {
+      return Object.prototype.hasOwnProperty.call(record, header) ? record[header] : "";
+    }));
+    SpreadsheetApp.flush();
+    return { success: true, regNo: regNo, rowNumber: sheet.getLastRow() };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** Return the full soldier register in the field names expected by the frontend. */
