@@ -409,7 +409,7 @@ function getIssueWorkflowRows_(mode) {
     const completed=String(row[col["නිකුත් කිරීම සම්පූර්ණයි"]]||"").trim()==="ඔව්";
     if(mode==="rq"&&rqStatus!=="RQ වෙත යවා ඇත")return null;
     if(mode==="qm"&&(rqStatus!=="නිර්දේශ කර ඇත"||qmStatus!=="QM අනුමැතිය බලාපොරොත්තුවෙන්"))return null;
-    if(mode==="approved"&&(qmStatus!=="අනුමත කර ඇත"||completed))return null;
+    if(mode==="approved"&&!((qmStatus==="අනුමත කර ඇත"&&!completed)||qmStatus==="ප්‍රතික්ෂේප කර ඇත"))return null;
     const regNo=String(row[col["රෙජි අංකය"]]||"").trim();
     const rq=rqRows.filter(x=>String(x["ඉල්ලුම් අංකය"]).trim()===requestNo&&String(x["රෙදිපිළි වර්ගය"]).trim()===clothingType).slice(-1)[0]||{};
     const qm=qmRows.filter(x=>String(x["ඉල්ලුම් අංකය"]).trim()===requestNo&&String(x["රෙදිපිළි වර්ගය"]).trim()===clothingType).slice(-1)[0]||{};
