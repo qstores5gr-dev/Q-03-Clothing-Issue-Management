@@ -324,8 +324,8 @@ main{background:#87ceeb!important}
   <button data-page="qm"><span class="ico">◈</span>උපකරණ පාලන නිලධාරි</button>
   <button data-page="rq"><span class="ico">◉</span>රෙඋපාසැමේ</button>
   <button data-page="operator"><span class="ico">▣</span>Computer Operator</button>
-  <button id="clothToggle" aria-expanded="true"><span class="ico">▤</span>රෙදිපිළි I <span class="chev">⌄</span></button>
-  <div class="sub" id="clothSub">
+  <button id="clothToggle" aria-expanded="false" aria-controls="clothSub"><span class="ico">▤</span>රෙදිපිළි I <span class="chev">›</span></button>
+  <div class="sub" id="clothSub" hidden>
    <button data-page="requests">රෙදිපිළි ඉල්ලුම් කිරීම</button>
    <button data-page="receipts">රෙදිපිළි ලැබීම්</button>
    <button data-page="issueRequests">රෙදිපිළි නිකුත් කිරීම</button>
@@ -368,7 +368,13 @@ main{background:#87ceeb!important}
 </div>
 <script>
 const toggle=document.getElementById('clothToggle'), sub=document.getElementById('clothSub');
-toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')==='true';toggle.setAttribute('aria-expanded',String(!open));sub.hidden=open;toggle.querySelector('.chev').textContent=open?'›':'⌄'});
+toggle.addEventListener('click',()=>{
+ const open=toggle.getAttribute('aria-expanded')==='true';
+ const nextOpen=!open;
+ toggle.setAttribute('aria-expanded',String(nextOpen));
+ sub.hidden=!nextOpen;
+ toggle.querySelector('.chev').textContent=nextOpen?'⌄':'›';
+});
 
 const moduleTitles={
  dashboard:['Dashboard','රෙදිපිළි කළමනාකරණ පද්ධතියේ ප්‍රධාන පුවරුව'],
