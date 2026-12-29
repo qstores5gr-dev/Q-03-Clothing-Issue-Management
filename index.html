@@ -752,7 +752,7 @@ function renderIssueWorkflowRows(targetId,rows,mode){
  body.innerHTML=rows.map((r,i)=>{
   const base='<td>'+escapeHtml(r.requestNo)+'</td><td>'+escapeHtml(r.date)+'</td><td>'+escapeHtml(r.regNo)+'</td><td>'+escapeHtml(r.rank)+'</td><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.clothingType)+'</td><td>'+escapeHtml(r.quantity)+'</td>';
   if(mode==='rq')return '<tr>'+base+'<td><input id="rqQty_'+i+'" type="number" min="1" max="'+Number(r.quantity||0)+'" value="'+Number(r.quantity||0)+'" style="width:85px"></td><td><input class="rq-recommend-check" type="checkbox" data-rq-index="'+i+'" aria-label="'+escapeHtml(r.regNo+' '+r.name+' නිර්දේශ කරන්න')+'" style="width:20px;height:20px"></td></tr>';
-  return '<tr>'+base+'<td>'+escapeHtml(r.recommendedQty)+'</td><td><input id="qmQty_'+i+'" type="number" min="1" max="'+Number(r.recommendedQty||0)+'" value="'+Number(r.recommendedQty||0)+'" style="width:85px"></td><td><input class="qm-approve-check" type="checkbox" data-qm-index="'+i+'" aria-label="'+escapeHtml(r.regNo+' '+r.name+' අනුමත කරන්න')+'" style="width:20px;height:20px"></td></tr>';
+  return '<tr>'+base+'<td>'+escapeHtml(r.recommendedQty)+'</td><td><input id="qmQty_'+i+'" type="number" min="1" max="'+Number(r.recommendedQty||0)+'" value="'+Number(r.recommendedQty||0)+'" style="width:85px"></td><td><input class="qm-approve-check" type="checkbox" data-qm-index="'+i+'" aria-label="'+escapeHtml(r.regNo+' '+r.name+' අනුමත කරන්න')+'" style="width:20px;height:20px"> <button class="action-btn secondary" type="button" onclick="rejectQmRequest('+i+')">ඉවත් කරන්න</button></td></tr>';
  }).join('');
 }
 function loadRqQueue(){q03CallApi('rqIssueQueue',{},r=>renderIssueWorkflowRows('rqQueueBody',r,'rq'),e=>{const b=document.getElementById('rqQueueBody');if(b)b.innerHTML='<tr><td class="empty-row" colspan="9">'+escapeHtml(e.message)+'</td></tr>';});}
@@ -830,6 +830,11 @@ function submitSelectedQmApprovals(){
  };
  next();
 }
+function rejectQmRequest(i){
+ const r=(window.q03QmRows||[])[i];if(!r)return;
+ if(!confirm(r.rank+' '+r.name+' ('+r.regNo+') - '+r.clothingType+' ඉල්ලීම අනුමත නොකර ඉවත් කරන්නද? Computer Operator වාර්තාවේ “උපානි විසින් අනුමත නොකරන ලද” ලෙස පෙන්වනු ඇත.'))return;
+ q03PostApi('approveClothingIssue',{requestNo:r.requestNo,clothingType:r.clothingType,approvedQty:0,decision:'ප්‍රතික්ෂේප කර ඇත',officer:'උපකරණ පාලන නිලධාරි'},()=>{alert('අනුමත නොකළ ඉල්ලීම සටහන් කළා.');loadQmQueue();},e=>alert(e.message));
+}
 function submitQmDecision(i,yes){
  const r=(window.q03QmRows||[])[i];if(!r)return;
  const qty=yes?Number(document.getElementById('qmQty_'+i).value):0;
@@ -860,6 +865,7 @@ function loadApprovedIssueReports(){
    const msg='ආයුබෝවන්,\n\nLogistics Section - 5GR\n\nඔබ වෙත Logistics Section - 5GR වෙතින් පහත සඳහන් රෙදිපිළි නිකුත් කරනු ලබයි.\n\nරෙදිපිළි වර්ගය: '+r.clothingType+'\n\nරෙදිපිළි ප්‍රමාණය: '+r.approvedQty+'\n\nඋපකරණ ගබඩාව වෙතින් ලබාගන්න.';
    const phone=String(r.whatsapp||'').replace(/[^0-9]/g,'');
    const wa=phone?'<a class="action-btn secondary" target="_blank" rel="noopener" href="https://wa.me/'+phone+'?text='+encodeURIComponent(msg)+'">WhatsApp</a>':'අංකයක් නැත';
+   if(r.qmStatus==='ප්‍රතික්ෂේප කර ඇත')return '<tr><td>'+escapeHtml(r.requestNo)+'</td><td>'+escapeHtml(r.date)+'</td><td>'+escapeHtml(r.regNo)+'</td><td>'+escapeHtml(r.rank)+'</td><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.clothingType)+'</td><td>—</td><td colspan="2" style="color:#b45309;font-weight:700">උපානි විසින් අනුමත නොකරන ලද</td></tr>';
    return '<tr><td>'+escapeHtml(r.requestNo)+'</td><td>'+escapeHtml(r.date)+'</td><td>'+escapeHtml(r.regNo)+'</td><td>'+escapeHtml(r.rank)+'</td><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.clothingType)+'</td><td>'+escapeHtml(r.approvedQty)+'</td><td>'+wa+'</td><td><button class="action-btn" type="button" onclick="markIssueHandedOver('+i+')">නිකුත් කළෙමි</button></td></tr>';
   }).join('');
  },e=>b.innerHTML='<tr><td class="empty-row" colspan="9">'+escapeHtml(e.message)+'</td></tr>');
