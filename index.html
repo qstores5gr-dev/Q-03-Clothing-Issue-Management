@@ -490,6 +490,28 @@ hr{border-color:#315078!important}
 .topbar h1{color:#d6ad42!important}
 .module-head h2,#moduleTitle{color:#ffffff!important}
 
+/* Keep the original PDF voucher typing fields independent from the app theme */
+#voucherPage .voucher-field,
+#voucherPage input.voucher-field,
+#voucherPage textarea.voucher-field{
+ background:transparent!important;
+ background-color:transparent!important;
+ color:#111!important;
+ border:1px solid transparent!important;
+ box-shadow:none!important;
+ -webkit-text-fill-color:#111!important;
+}
+#voucherPage .voucher-field:focus,
+#voucherPage input.voucher-field:focus,
+#voucherPage textarea.voucher-field:focus{
+ background:rgba(233,244,255,.55)!important;
+ background-color:rgba(233,244,255,.55)!important;
+ color:#111!important;
+ border:1px solid #2878c8!important;
+ outline:none!important;
+ -webkit-text-fill-color:#111!important;
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
