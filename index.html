@@ -512,10 +512,32 @@ hr{border-color:#315078!important}
  -webkit-text-fill-color:#111!important;
 }
 
+
+body:not(.q03-authenticated) .app{display:none!important}
+.q03-login-gate[hidden]{display:none!important}
+.q03-login-gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(circle at 50% 20%,#1d3d61 0,#0b1728 58%,#050b13 100%)}
+.q03-login-card{width:min(460px,100%);padding:30px;border:1px solid #45658a;border-radius:20px;background:linear-gradient(150deg,#142b45,#091522);box-shadow:0 24px 70px #0009;color:#f4f7fb}
+.q03-login-card h2{margin:0 0 8px;color:#e0bd61;font-size:25px}.q03-login-card p{color:#c2d0df;line-height:1.7;margin:8px 0 22px}
+.q03-login-card label{display:block;margin:0 0 8px;color:#e5c76f;font-weight:700}
+.q03-login-card input{width:100%;box-sizing:border-box;padding:14px;border:1px solid #496889;border-radius:10px;background:#071321;color:#fff;font-size:16px;outline:none}
+.q03-login-card button{width:100%;margin-top:16px;padding:14px;border:1px solid #c9a84c;border-radius:10px;background:linear-gradient(135deg,#d4b052,#9d7828);color:#101927;font-size:16px;font-weight:800;cursor:pointer}
+.q03-login-error{min-height:22px;margin-top:12px;color:#ffb3a8;font-size:13px}
+.q03-logout{margin-left:8px;padding:8px 12px;border:1px solid #8b7138;border-radius:9px;background:#152943;color:#f2d37b;cursor:pointer;font-weight:700}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
 <body>
+<div class="q03-login-gate" id="q03LoginGate">
+ <form class="q03-login-card" id="q03LoginForm">
+  <h2>LOGISTIC SECTION – 5 GR</h2>
+  <p>යු.ආ.උ 03 රෙදිපිළි නිකුත් කිරීමේ පද්ධතියට පිවිසීමට ඔබට ලබාදුන් QM Admin / RQ / Computer Operator ප්‍රවේශ යතුර ඇතුළත් කරන්න.</p>
+  <label for="q03AccessKeyInput">ප්‍රවේශ යතුර (Access Key)</label>
+  <input id="q03AccessKeyInput" type="password" autocomplete="current-password" placeholder="ඔබගේ ප්‍රවේශ යතුර" required>
+  <button id="q03LoginButton" type="submit">පද්ධතියට පිවිසෙන්න</button>
+  <div class="q03-login-error" id="q03LoginError"></div>
+ </form>
+</div>
 <div class="app">
 <aside class="sidebar">
  <div class="brand"><div><label class="crest logo-pick" title="ලාංඡනය Upload කරන්න"><span id="logoPlaceholder">＋</span><img id="unitLogo" alt="ඒකකයේ ලාංඡනය" hidden><input id="logoUpload" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="logo-help">ලාංඡනය Upload කරන්න</div></div><div><strong>යු.ආ.උ 03<br>රෙදිපිළි නිකුත් කිරීම</strong><small>LOGISTIC SECTION – 5 GR</small></div></div>
@@ -539,7 +561,7 @@ hr{border-color:#315078!important}
  </nav>
 </aside>
 <main>
- <header class="topbar"><div><div class="eyebrow">LOGISTIC SECTION – 5 GR</div><h1 id="dashboardPageHeading" style="color:#d6ad42">Dashboard</h1><div class="subline">රෙදිපිළි කළමනාකරණ පද්ධතියේ ප්‍රධාන පුවරුව</div></div><div class="userpill" id="currentRolePill">◉ Computer Operator</div></header>
+ <header class="topbar"><div><div class="eyebrow">LOGISTIC SECTION – 5 GR</div><h1 id="dashboardPageHeading" style="color:#d6ad42">Dashboard</h1><div class="subline">රෙදිපිළි කළමනාකරණ පද්ධතියේ ප්‍රධාන පුවරුව</div></div><div style="display:flex;align-items:center;gap:8px"><div class="userpill" id="currentRolePill">◉ Computer Operator</div><button class="q03-logout" id="q03LogoutBtn" type="button">ඉවත් වන්න</button></div></header>
  <div id="dashboardView">
  <section class="role-shortcuts" aria-label="භූමිකා තේරීම">
   <button class="role-shortcut" data-page="qm"><span><strong>උපකරණ පාලන නිලධාරි</strong><small>උපකරණ පාලන නිලධාරි</small></span></button>
@@ -610,6 +632,8 @@ const Q03_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyajReYTnCI
 let soldierSearchTimer=null;
 let soldierSearchResults=[];
 let q03JsonpSequence=0;
+let q03AccessKey='';
+let q03Role='';
 let q03AvailableClothing=[];
 function q03CallApi(action, params, onSuccess, onError){
  if(!Q03_APPS_SCRIPT_URL || Q03_APPS_SCRIPT_URL.indexOf('PASTE_')===0){
@@ -617,7 +641,7 @@ function q03CallApi(action, params, onSuccess, onError){
   return;
  }
  const callbackName='q03Jsonp_'+(++q03JsonpSequence);
- const query=new URLSearchParams(Object.assign({action:action,callback:callbackName},params||{}));
+ const query=new URLSearchParams(Object.assign({action:action,callback:callbackName,accessKey:q03AccessKey},params||{}));
  const script=document.createElement('script');
  const cleanup=()=>{try{delete window[callbackName];}catch(e){window[callbackName]=undefined;}if(script.parentNode)script.parentNode.removeChild(script);};
  const timeout=setTimeout(()=>{cleanup();if(onError)onError(new Error('Google Sheet සම්බන්ධතාවයට ප්‍රතිචාරයක් ලැබුණේ නැත.'));},12000);
@@ -641,7 +665,7 @@ function q03PostApi(action, params, onSuccess, onError){
  form.action=Q03_APPS_SCRIPT_URL;
  form.target=frameName;
  form.style.display='none';
- const values=Object.assign({},params||{},{action:action,token:token});
+ const values=Object.assign({},params||{},{action:action,token:token,accessKey:q03AccessKey});
  Object.keys(values).forEach(key=>{
   const input=document.createElement('input');
   input.type='hidden';
@@ -672,6 +696,69 @@ function q03PostApi(action, params, onSuccess, onError){
  document.body.appendChild(form);
  form.submit();
 }
+
+const Q03_ROLE_PAGES = {
+ qm: null,
+ rq: ['rq'],
+ operator: ['dashboard','operator','requests','receipts','issueRequests','reports','stock','voucher02','ledger2','ledger3','soldiers']
+};
+function q03ApplyRole(role){
+ q03Role=role;
+ document.body.classList.add('q03-authenticated');
+ document.getElementById('q03LoginGate').hidden=true;
+ const allowed=Q03_ROLE_PAGES[role];
+ document.querySelectorAll('[data-page]').forEach(el=>{
+  const page=el.dataset.page;
+  el.hidden=Array.isArray(allowed)&&!allowed.includes(page);
+ });
+ const clothToggle=document.getElementById('clothToggle');
+ if(clothToggle)clothToggle.hidden=role==='rq';
+ const clothSub=document.getElementById('clothSub');
+ if(clothSub&&role==='rq')clothSub.hidden=true;
+ const roleNames={qm:'◉ උපකරණ පාලන නිලධාරි',rq:'◉ රෙඋපාසැමේ',operator:'◉ Computer Operator'};
+ const pill=document.getElementById('currentRolePill');
+ if(pill)pill.textContent=roleNames[role]||'◉ පරිශීලක';
+ q03PageHistory.length=0;
+ if(role==='rq')showPage('rq');
+ else showPage('dashboard');
+}
+function q03TryLogin(key,quiet){
+ q03AccessKey=String(key||'').trim();
+ q03Role='';
+ if(!q03AccessKey){if(!quiet)document.getElementById('q03LoginError').textContent='ප්‍රවේශ යතුර ඇතුළත් කරන්න.';return;}
+ const btn=document.getElementById('q03LoginButton');
+ if(btn){btn.disabled=true;btn.textContent='පරීක්ෂා කරමින්...';}
+ q03CallApi('whoAmI',{},data=>{
+  if(btn){btn.disabled=false;btn.textContent='පද්ධතියට පිවිසෙන්න';}
+  if(!data||!['qm','rq','operator'].includes(data.role)){
+   q03AccessKey='';if(!quiet)document.getElementById('q03LoginError').textContent='මෙම ප්‍රවේශ යතුරට භූමිකාවක් ලබාදී නැත.';return;
+  }
+  q03Role=data.role;
+  try{localStorage.setItem('q03_role_access_key',q03AccessKey);}catch(e){}
+  document.getElementById('q03LoginError').textContent='';
+  q03ApplyRole(q03Role);
+ },err=>{
+  if(btn){btn.disabled=false;btn.textContent='පද්ධතියට පිවිසෙන්න';}
+  q03AccessKey='';q03Role='';
+  try{localStorage.removeItem('q03_role_access_key');}catch(e){}
+  if(!quiet)document.getElementById('q03LoginError').textContent=err.message;
+  else document.getElementById('q03LoginGate').hidden=false;
+ });
+}
+document.getElementById('q03LoginForm').addEventListener('submit',function(e){
+ e.preventDefault();
+ document.getElementById('q03LoginError').textContent='';
+ q03TryLogin(document.getElementById('q03AccessKeyInput').value,false);
+});
+document.getElementById('q03LogoutBtn').addEventListener('click',function(){
+ q03AccessKey='';q03Role='';
+ try{localStorage.removeItem('q03_role_access_key');}catch(e){}
+ document.body.classList.remove('q03-authenticated');
+ document.getElementById('q03LoginGate').hidden=false;
+ document.getElementById('q03AccessKeyInput').value='';
+ document.getElementById('q03LoginError').textContent='ඔබ පද්ධතියෙන් ඉවත් වී ඇත.';
+});
+
 function loadAvailableClothingTypes(){
  q03CallApi('availableClothingTypes',{},function(items){
   q03AvailableClothing=items||[];
@@ -1313,6 +1400,8 @@ const q03PageHistory=[];
 let q03CurrentPage='dashboard';
 function showPage(page,fromHistory){
  if(!page)return;
+ const allowed=Q03_ROLE_PAGES[q03Role];
+ if(Array.isArray(allowed)&&!allowed.includes(page))return;
  if(!fromHistory&&page!==q03CurrentPage){
   q03PageHistory.push(q03CurrentPage);
  }
@@ -1321,11 +1410,8 @@ function showPage(page,fromHistory){
  if(dashboardHeading){dashboardHeading.style.display=page==='dashboard'?'block':'none';dashboardHeading.style.setProperty('color','#d6ad42','important');}
  const rolePill=document.getElementById('currentRolePill');
  if(rolePill){
-  const roleLabels={
-   rq:'◉ රෙඋපාසැමේ',
-   qm:'◉ උපකරණ පාලන නිලධාරි'
-  };
-  rolePill.textContent=roleLabels[page]||'◉ Computer Operator';
+  const roleLabels={rq:'◉ රෙඋපාසැමේ',qm:'◉ උපකරණ පාලන නිලධාරි',operator:'◉ Computer Operator'};
+  rolePill.textContent=roleLabels[q03Role]||'◉ Computer Operator';
  }
  document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
  renderModule(page);
@@ -1341,7 +1427,7 @@ function goBackPage(){
  if(backButton)backButton.hidden=q03PageHistory.length===0;
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-loadDashboardSummary();
+try{const savedKey=localStorage.getItem('q03_role_access_key');if(savedKey)q03TryLogin(savedKey,true);}catch(e){}
 
 
 const logoInput=document.getElementById('logoUpload');
