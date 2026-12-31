@@ -977,6 +977,7 @@ function renderSoldierRegister(){
   const action=editing?'<button class="action-btn" type="button" onclick="saveSoldierRegisterRow('+i+')">සුරකින්න</button> <button class="action-btn secondary" type="button" onclick="cancelSoldierRegisterEdit()">අවලංගු</button>':'<button class="action-btn secondary" type="button" onclick="editSoldierRegisterRow('+i+')">✎ වෙනස් කරන්න</button>';
   return '<tr data-search="'+escapeHtml(search)+'"><td>'+escapeHtml(s.regNo)+'</td><td>'+escapeHtml(s.rank)+'</td><td>'+escapeHtml(s.name)+'</td><td>'+whatsapp+'</td><td>'+place+'</td><td>'+transfer+'</td><td>'+status+'</td><td>'+held+'</td><td>'+action+'</td></tr>';
  }).join('');
+ if(!visibleSoldiers.length)body.innerHTML='<tr><td class="empty-row" colspan="9">තෝරාගත් පෙරහනට ගැළපෙන සෙබළුන් නැත.</td></tr>';
  filterSoldierRegister(document.getElementById('soldierRegisterSearch')?.value||'');
 }
 
