@@ -95,6 +95,7 @@ main{padding:28px 34px 42px;min-width:0}.topbar{display:flex;justify-content:spa
 .role-tile{padding:20px;border-radius:15px;border:1px solid #315371;background:linear-gradient(145deg,#173653,#0c2034);cursor:pointer;color:#fff;text-align:left}
 .role-tile strong{font-size:20px;display:block}.role-tile small{font-size:14px;color:#bdd3e8;display:block;margin-top:7px}
 .search-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.search-row input{min-height:44px;max-width:360px;width:100%;border:1px solid #36516e;border-radius:10px;background:#071729;color:#fff;padding:10px 13px;font-size:14px}
+.soldier-filter-bar{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 16px}.soldier-filter-btn{border:1px solid #52657d;background:#10243b;color:#fff;border-radius:10px;padding:10px 14px;font:700 14px system-ui,'Noto Sans Sinhala',sans-serif;cursor:pointer}.soldier-filter-btn:hover{border-color:#d6ad42;background:#183657}.soldier-filter-btn.active{background:#d6ad42;border-color:#f0d27b;color:#101722;box-shadow:0 3px 12px #d6ad4233}.soldier-filter-count{color:#d5dbe4;font-size:13px;font-weight:700;margin:0 0 12px}
 @media(max-width:850px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.role-tiles{grid-template-columns:1fr}}
 @media(max-width:600px){.form-grid{grid-template-columns:1fr}.module-head{display:block}.module-actions{margin-top:13px}.module-card{padding:15px}.module-head h2{font-size:23px}}
 
@@ -910,6 +911,23 @@ function filterTable(input){
 }
 let q03SoldierRegister=[];
 let q03EditingSoldierIndex=-1;
+let q03SoldierActiveFilter='all';
+function soldierMatchesActiveFilter(s){
+ const place=String(s.servicePlace||'').trim();
+ const status=String(s.serviceStatus||'').trim();
+ const held=String(s.formHeld||'').trim();
+ if(q03SoldierActiveFilter==='unit')return place==='ඒකකය තුළ';
+ if(q03SoldierActiveFilter==='other')return place==='අරෙසේ'||place==='තාවකාලික යාකිරීම්'||(place!=='ඒකකය තුළ'&&!!String(s.transferLocation||'').trim());
+ if(q03SoldierActiveFilter==='retired')return status==='විශ්‍රාම';
+ if(q03SoldierActiveFilter==='formYes')return held==='ඇත';
+ if(q03SoldierActiveFilter==='formNo')return held==='නැත';
+ return true;
+}
+function setSoldierRegisterFilter(filter){
+ q03SoldierActiveFilter=filter||'all';
+ document.querySelectorAll('.soldier-filter-btn').forEach(button=>button.classList.toggle('active',button.dataset.filter===q03SoldierActiveFilter));
+ renderSoldierRegister();
+}
 
 function loadSoldierRegister(){
  const body=document.getElementById('soldierRegisterBody');
@@ -938,7 +956,8 @@ function renderSoldierRegister(){
  if(!body)return;
  const count=document.getElementById('soldierRegisterCount');
  const heldCount=q03SoldierRegister.filter(s=>String(s.formHeld||'').trim()==='ඇත').length;
- if(count)count.textContent='ලියාපදිංචි සෙබළුන්: '+q03SoldierRegister.length+' | ඒකකය තුළ ඇති යුආඋ 01 පත් සංඛ්‍යාව: '+heldCount;
+ const filteredCount=q03SoldierRegister.filter(soldierMatchesActiveFilter).length;
+ if(count)count.textContent='පෙන්වන සෙබළුන්: '+filteredCount+' / මුළු ලියාපදිංචි සෙබළුන්: '+q03SoldierRegister.length+' | ඒකකය තුළ ඇති යුආඋ 01 පත්: '+heldCount;
  if(!q03SoldierRegister.length){
   body.innerHTML='<tr><td class="empty-row" colspan="9">Google Sheet එකේ ලියාපදිංචි සෙබළුන්ගේ දත්ත හමු නොවීය.</td></tr>';
   return;
@@ -946,7 +965,8 @@ function renderSoldierRegister(){
  const placeOptions=['ඒකකය තුළ','අරෙසේ','තාවකාලික යාකිරීම්'];
  const statusOptions=['සක්‍රීය සේවය','විශ්‍රාම','වැරසසේමු'];
  const heldOptions=['ඇත','නැත'];
- body.innerHTML=q03SoldierRegister.map((s,i)=>{
+ const visibleSoldiers=q03SoldierRegister.map((s,i)=>({s:s,index:i})).filter(entry=>soldierMatchesActiveFilter(entry.s));
+ body.innerHTML=visibleSoldiers.map(entry=>{const s=entry.s,i=entry.index;
   const editing=q03EditingSoldierIndex===i;
   const search=[s.regNo,s.rank,s.name,s.whatsapp,s.servicePlace,s.transferLocation,s.serviceStatus,s.formHeld].join(' ').toLowerCase();
   const whatsapp=editing?'<input id="soldierWhatsapp_'+i+'" type="tel" maxlength="30" placeholder="07XXXXXXXX හෝ +947XXXXXXXX" value="'+escapeHtml(s.whatsapp||'')+'">':escapeHtml(s.whatsapp||'—');
@@ -1163,7 +1183,7 @@ function renderModule(page){
    field('සේවයේ තත්ත්වය','serviceStatus','select',opts(['සක්‍රීය සේවය','විශ්‍රාම','වැරසසේමු']),true)+
    field('යුආඋ 01 පත් ඒකකය තුළ තිබේද?','formHeld','select',opts(['ඇත','නැත']),true)+
    field('සටහන්','notes','textarea'),'සෙබළා සුරකින්න')+
-   '<section class="module-card"><h3>ලියාපදිස්චි සෙබළුන්</h3><div class="search-row"><input id="soldierRegisterSearch" type="search" placeholder="රෙජි අංකය / නම සොයන්න..." oninput="filterSoldierRegister(this.value)"><span id="soldierRegisterCount">දත්ත ලබාගනිමින්...</span><button class="action-btn secondary" type="button" onclick="loadSoldierRegister()">↻ යාවත්කාලීන කරන්න</button></div><div class="table-wrap"><table class="data-table" style="min-width:1320px"><thead><tr><th>රෙජි අංකය</th><th>නිලය</th><th>නම</th><th>WhatsApp අංකය</th><th>සේවය කරන ස්ථානය</th><th>මාරුවී ගිය ඒකකය / ස්ථානය</th><th>සේවයේ තත්ත්වය</th><th>යුආඋ 01 පත්</th><th>ක්‍රියාව</th></tr></thead><tbody id="soldierRegisterBody"><tr><td class="empty-row" colspan="9">Google Sheet වෙතින් දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
+   '<section class="module-card"><h3>ලියාපදිස්චි සෙබළුන්</h3><div class="soldier-filter-bar"><button type="button" class="soldier-filter-btn active" data-filter="all" onclick="setSoldierRegisterFilter(\'all\')">සියල්ල</button><button type="button" class="soldier-filter-btn" data-filter="unit" onclick="setSoldierRegisterFilter(\'unit\')">ඒකකය තුළ සිටින අය</button><button type="button" class="soldier-filter-btn" data-filter="other" onclick="setSoldierRegisterFilter(\'other\')">වෙනත් ස්ථානවල අය</button><button type="button" class="soldier-filter-btn" data-filter="retired" onclick="setSoldierRegisterFilter(\'retired\')">විශ්‍රාම ගිය අය</button><button type="button" class="soldier-filter-btn" data-filter="formYes" onclick="setSoldierRegisterFilter(\'formYes\')">යුආඋ 01 පත් ඇති අය</button><button type="button" class="soldier-filter-btn" data-filter="formNo" onclick="setSoldierRegisterFilter(\'formNo\')">යුආඋ 01 පත් නැති අය</button></div><div class="search-row"><input id="soldierRegisterSearch" type="search" placeholder="රෙජි අංකය / නම සොයන්න..." oninput="filterSoldierRegister(this.value)"><span id="soldierRegisterCount">දත්ත ලබාගනිමින්...</span><button class="action-btn secondary" type="button" onclick="loadSoldierRegister()">↻ යාවත්කාලීන කරන්න</button></div><div class="table-wrap"><table class="data-table" style="min-width:1320px"><thead><tr><th>රෙජි අංකය</th><th>නිලය</th><th>නම</th><th>WhatsApp අංකය</th><th>සේවය කරන ස්ථානය</th><th>මාරුවී ගිය ඒකකය / ස්ථානය</th><th>සේවයේ තත්ත්වය</th><th>යුආඋ 01 පත්</th><th>ක්‍රියාව</th></tr></thead><tbody id="soldierRegisterBody"><tr><td class="empty-row" colspan="9">Google Sheet වෙතින් දත්ත ලබාගනිමින්...</td></tr></tbody></table></div></section>';
  }else if(page==='requests'){
   let bulkFields=field('ඉල්ලුම් අංකය','requestNo','text','ඔබ සතුව ඇති නිල ඉල්ලුම් අංකය',true)+field('ඉල්ලුම් දිනය','date','date','',true)+field('ඉල්ලුම් කරන ස්ථානය / අංශය','location','text','',true)+
    '<div class="field" style="grid-column:1/-1"><div id="bulkItemRows">'+bulkItemRowHtml(1)+'</div><button class="action-btn secondary" type="button" style="margin-top:10px" onclick="addBulkItemRow()">＋ රෙදිපිළි වර්ගයක් එක් කරන්න</button></div>';
