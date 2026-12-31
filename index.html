@@ -525,6 +525,7 @@ body:not(.q03-authenticated) .app{display:none!important}
 .q03-login-error{min-height:22px;margin-top:12px;color:#ffb3a8;font-size:13px}
 .q03-logout{margin-left:8px;padding:8px 12px;border:1px solid #8b7138;border-radius:9px;background:#152943;color:#f2d37b;cursor:pointer;font-weight:700}
 
+.cardicon svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;display:block}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
@@ -572,10 +573,10 @@ body:not(.q03-authenticated) .app{display:none!important}
  <div class="grid">
   <section><div class="section-head"><h2>සමරි විස්තර</h2><span>සමස්ත පද්ධති තොරතුරු</span></div>
    <div class="cards">
-    <article class="card" style="--glow:#2786e8"><div class="cardtop"><div class="cardicon">♙</div><span class="ico">↗</span></div><div class="cardlabel">යුආඋ 01 පත්</div><div class="cardvalue" id="dashSoldierCount">—</div><div class="cardhint">සෙබළුන්ගේ ලියාපදිංචි තොරතුරු</div></article>
-    <article class="card" style="--glow:#2dc4b5"><div class="cardtop"><div class="cardicon">▤</div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි I ලෙජරය</div><div class="cardvalue" id="dashLedger1Count">—</div><div class="cardhint" id="dashLedger1Hint">ලැබීම් සහ නිකුත් කිරීම්</div></article>
-    <article class="card" style="--glow:#e5b84c"><div class="cardtop"><div class="cardicon">▧</div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි II ලෙජරය</div><div class="cardvalue" id="dashLedger2Count">—</div><div class="cardhint">පාවිච්චියට නුසුදුසු රෙදිපිළි</div></article>
-    <article class="card" style="--glow:#9874e8"><div class="cardtop"><div class="cardicon">✧</div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි III ලෙජරය</div><div class="cardvalue" id="dashLedger3Count">—</div><div class="cardhint">පදක්කම් සහ නිල ලාංඡන භාරගැනීම්</div></article>
+    <article class="card" style="--glow:#2786e8"><div class="cardtop"><div class="cardicon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="4"/><circle cx="24" cy="17" r="6"/><path d="M13 33c1.5-6 6-9 11-9s9.5 3 11 9M14 38h20"/></svg></div><span class="ico">↗</span></div><div class="cardlabel">යුආඋ 01 පත්</div><div class="cardvalue" id="dashSoldierCount">—</div><div class="cardhint">සෙබළුන්ගේ ලියාපදිංචි තොරතුරු</div></article>
+    <article class="card" style="--glow:#2dc4b5"><div class="cardtop"><div class="cardicon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 7l8 5 8-5 10 7-5 10-5-3v20H16V21l-5 3-5-10z"/><path d="M16 7l8 5-5 8-7-6M32 7l-8 5 5 8 7-6M24 12v29"/></svg></div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි I ලෙජරය</div><div class="cardvalue" id="dashLedger1Count">—</div><div class="cardhint" id="dashLedger1Hint">ලැබීම් සහ නිකුත් කිරීම්</div></article>
+    <article class="card" style="--glow:#e5b84c"><div class="cardtop"><div class="cardicon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 7h12v20l5 5 9 2 4 5v3H7v-8l4-5-3-4z"/><path d="M27 7h12v20l5 5 2 2v6H25v-8l4-5-2-4z"/><path d="M8 36h30M27 36h17"/></svg></div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි II ලෙජරය</div><div class="cardvalue" id="dashLedger2Count">—</div><div class="cardhint">පාවිච්චියට නුසුදුසු රෙදිපිළි</div></article>
+    <article class="card" style="--glow:#9874e8"><div class="cardtop"><div class="cardicon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5h9l5 17-8 4zM26 5h9l-6 21-8-4z"/><circle cx="24" cy="31" r="10"/><path d="M24 24l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"/></svg></div><span class="ico">↗</span></div><div class="cardlabel">රෙදිපිළි III ලෙජරය</div><div class="cardvalue" id="dashLedger3Count">—</div><div class="cardhint">පදක්කම් සහ නිල ලාංඡන භාරගැනීම්</div></article>
    </div>
   </section>
   <section class="panel chartpanel"><div class="section-head"><h2>රෙදිපිළි තොග සටහන</h2><span>රෙදිපිළි වර්ග අනුව ඉතිරි තොගය</span></div><div class="chartwrap"><div class="donut" id="dashStockDonut"><div class="donutcenter"><strong id="dashTotalStock">—</strong><small>මුළු තොගය</small></div></div></div><div class="legend" id="dashStockLegend"><div>තොග දත්ත ලබාගනිමින්...</div></div></section>
